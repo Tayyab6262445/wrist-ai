@@ -6,7 +6,6 @@ final class Day {
   static void tasks(Context c,JSONArray a){
     JSONArray k=new JSONArray();String old=Books.ymd(System.currentTimeMillis()-14*86400000L);for(int i=0;i<a.length();i++){JSONObject t=a.optJSONObject(i);if(t!=null&&!(t.optBoolean("done")&&t.optString("day").compareTo(old)<0))k.put(t);}
     Store.p(c).edit().putString("tasks",k.toString()).commit();plan(c);if(Books.open(k,Books.ymd(System.currentTimeMillis())).isEmpty())((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(55);}
-  static JSONArray money(Context c){return Books.arr(Store.p(c).getString("money","[]"));}
   static int every(Context c){return Math.max(1,Store.p(c).getInt("taskEvery",2));}
   static String today(){return Books.ymd(System.currentTimeMillis());}
 
@@ -37,7 +36,7 @@ final class Day {
   }
   static void tasksDue(Context c){
     if(!Store.p(c).getBoolean("say_tasks",true)){plan(c);return;}long now=System.currentTimeMillis();JSONArray a=tasks(c);List<JSONObject> d=Books.dueNow(a,now,every(c));
-    if(!d.isEmpty()){d=Books.open(a,today());try{for(JSONObject t:d)t.put("said",now);}catch(JSONException e){}Store.p(c).edit().putString("tasks",a.toString()).commit();
+    if(!d.isEmpty()){d=Books.speakable(a,now);try{for(JSONObject t:d)t.put("said",now);}catch(JSONException e){}Store.p(c).edit().putString("tasks",a.toString()).commit();
       remind(c,d);Hub.say(c,Lines.tasks(Books.names(d),d.size()>1,Store.urdu(c)),Hub.TASK);}
     plan(c);
   }

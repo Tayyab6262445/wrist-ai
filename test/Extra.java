@@ -18,8 +18,15 @@ a.getJSONObject(0).put("said",d0+9*H);T.ok(Books.next(a,d0+9*H+1,2)==d0+11*H,"th
 a.getJSONObject(0).put("said",d0+21*H);T.ok(Books.next(a,d0+21*H,2)==Books.at(d0,1,9),"night stops, tomorrow task next");
 T.ok(Books.done(a,1,td,true)==1&&Books.dueNow(a,d0+11*H,2).isEmpty(),"done stops");T.ok(Books.done(a,-1,tm,true)==1&&Books.next(a,d0+9*H,2)==0,"all done");
 JSONArray b=new JSONArray();Books.addTask(b,"x",td,d0+15*H+600000);T.ok(Books.next(b,d0+15*H+600001,2)==d0+17*H+600000,"added midday waits 2h");T.ok(Books.late(b,tm).size()==1,"late");T.ok(!Books.goodDate("2026-02-31")&&Books.goodDate("2026-12-27"),"date");
-JSONArray e=new JSONArray();long nw=System.currentTimeMillis();e.put(new JSONObject().put("t",nw).put("amt",500).put("what","Petrol")).put(new JSONObject().put("t",nw).put("amt",300).put("what","petrol")).put(new JSONObject().put("t",nw).put("amt",100).put("what","chai")).put(new JSONObject().put("t",nw-90*24*H).put("amt",9999).put("what","old"));
-T.ok(Books.report(e,"month",nw,false).equals("TJ, you spent 900 rupees this month. Mostly: petrol 800, chai 100."),Books.report(e,"month",nw,false));
+long nw=System.currentTimeMillis();
+JSONArray c=new JSONArray();Books.addTask(c,"Call",td,d0+8*H,7*60+30,true);Books.addTask(c,"Gym",td,d0+8*H,18*60,false);Books.addTask(c,"Read",td,d0+8*H);
+T.ok(Books.hhmm(1730)==1050&&Books.hhmm(0)==-1&&Books.hhmm(2460)==-1&&Books.hhmm(1299)==-1,"hhmm");T.ok(Books.clock(1050).equals("5:30 PM")&&Books.clock(0).equals("12:00 AM"),"clock");
+T.ok(c.getJSONObject(0).optBoolean("star")&&!c.getJSONObject(2).has("at"),"star and no time");T.ok(Books.dueNow(c,d0+7*H+30*60000,2).size()==1,"timed task before 9 AM");
+T.ok(Books.speakable(c,d0+9*H).size()==2,"evening task not read out in the morning");T.ok(Books.dueNow(c,d0+18*H,2).size()==1&&Books.dueNow(c,d0+18*H,2).get(0).optString("text").equals("Gym"),"due at its time");
+T.ok(Books.names(Books.open(c,td)).equals("Call at 7:30 AM, Gym at 6:00 PM, Read"),Books.names(Books.open(c,td)));
+JSONArray l=new JSONArray();Books.addTask(l,"Late show",td,d0+8*H,23*60,false);T.ok(Books.dueNow(l,d0+23*H,2).size()==1&&Books.dueNow(l,d0+22*H,2).isEmpty(),"late time works after 10 PM");
+JSONArray f=new JSONArray();Books.addTask(f,"Meet",tm,d0+8*H,15*60,false);T.ok(Books.next(f,d0+12*H,2)==Books.at(d0,1,15),"tomorrow at its time");
+T.ok(Books.done(c,1,td,true)==1&&c.getJSONObject(0).optLong("doneAt")>0,"done time kept");
 T.ok(Books.battery(20,false,0)==20&&Books.battery(18,false,20)==0&&Books.battery(9,false,20)==10&&Books.battery(8,false,10)==0&&Books.battery(5,true,0)==0,"battery");T.ok(Books.rain(70,12,nw,0)&&!Books.rain(70,2,nw,0)&&!Books.rain(70,12,nw,nw-H)&&!Books.rain(40,12,nw,0),"rain");
 System.out.println(Lines.briefing(8,new double[]{12,0,21,8,60},Arrays.asList("3:00 PM Client call"),"Bill, Bank",1,false));}
 {String key="abc123",host=System.getenv("PC_HOST");if(host!=null){JSONObject r=Pc.send(host,System.getenv("PC_KEY"),new JSONObject().put("do","run").put("text","list the files here; $(touch /tmp/pwned)"));String id=r.getString("id");for(int i=0;i<60;i++){r=Pc.send(host,System.getenv("PC_KEY"),new JSONObject().put("do","status").put("id",id));if(r.getString("state").equals("done"))break;Thread.sleep(500);}
