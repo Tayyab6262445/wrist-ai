@@ -1,0 +1,78 @@
+# Builds Wrist AI in the cloud on every push to main.
+# When versionCode in AndroidManifest.xml has no release yet, it publishes one, and the app's Update button finds it.
+name: Build and release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # First 12 hex digits of the signing certificate's SHA-256. Phones refuse an update signed with any other key.
+      CERT: 351bad17c866
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: |
+          code=$(grep -o 'android:versionCode="[0-9]*"' AndroidManifest.xml | grep -o '[0-9]*')
+          name=$(grep -o 'android:versionName="[^"]*"' AndroidManifest.xml | sed 's/.*="//;s/"//')
+          echo "code=$code" >> "$GITHUB_OUTPUT"; echo "name=$name" >> "$GITHUB_OUTPUT"
+          if gh release view "v$code" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "release=no" >> "$GITHUB_OUTPUT"; echo "v$code already released: build and test only"; else echo "release=yes" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq aapt dalvik-exchange zipalign apksigner libandroid-23-java >/dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" >/dev/null
+
+      - name: Signing key
+        env:
+          KEY: ${{ secrets.SIGNING_KEY_B64 }}
+          PASS: ${{ secrets.SIGNING_KEY_PASS }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$PASS" ] || { echo "Signing secrets missing. Never build a release with a new key."; exit 1; }
+          echo "$KEY" | base64 -d > key.jks
+          printf %s "$PASS" > key.pass
+
+      - name: Build
+        run: ANDROID_JAR=/usr/lib/android-sdk/platforms/android-23/android.jar ANDROID_NEW="$ANDROID_HOME/platforms/android-36/android.jar" ./build.sh
+
+      - name: Check signature
+        run: |
+          apksigner verify --print-certs Wrist_AI.apk | tee cert.txt
+          grep -qi "SHA-256 digest: $CERT" cert.txt || { echo "APK is not signed with the Wrist AI key"; exit 1; }
+
+      - name: Rule tests
+        run: |
+          curl -sSfLo json.jar https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+          A=/usr/lib/android-sdk/platforms/android-23/android.jar
+          mkdir -p out/test
+          javac -nowarn -encoding UTF-8 -cp "out/cls:json.jar:$A" -d out/test test/B.java test/T.java test/Extra.java
+          java -cp "out/test:out/cls:json.jar:$A" com.alphabyte.wristai.B
+          java -cp "out/test:out/cls:json.jar:$A" com.alphabyte.wristai.T | tee t.txt
+          grep -q "ALL PASS" t.txt
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wrist_AI-${{ steps.v.outputs.code }}
+          path: Wrist_AI.apk
+
+      - name: Publish release
+        if: steps.v.outputs.release == 'yes'
+        run: |
+          git log -1 --format=%B | grep -v '^Co-Authored-By' > notes.txt
+          gh release create "v${{ steps.v.outputs.code }}" Wrist_AI.apk --title "Wrist AI ${{ steps.v.outputs.name }}" --notes-file notes.txt
+
+      - name: Remove key
+        if: always()
+        run: rm -f key.jks key.pass
