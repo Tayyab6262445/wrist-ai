@@ -78,7 +78,7 @@ public class HomeActivity extends Activity {
     int hr=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);text(o,(hr<5?"Good night":hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+", boss",15,0xE6FFFFFF,false);
     text(o,"Wrist AI",32,0xFFFFFFFF,true).setPadding(0,d(2),0,d(12));
     boolean need=!mic()||!Store.ready(this)||!assistant();LinearLayout pill=new LinearLayout(this);pill.setGravity(Gravity.CENTER_VERTICAL);pill.setPadding(d(12),d(8),d(14),d(8));pill.setBackground(box(0x38000000,20));
-    View dot=new View(this);dot.setBackground(box(need?0xFFFFD166:OK,5));pill.addView(dot,d(10),d(10));TextView st=text(pill,need?"A few steps left to finish setup":"Ready. Tap the voice icon on your watch.",14,0xFFFFFFFF,false);st.setPadding(d(8),0,0,0);
+    View dot=new View(this);dot.setBackground(box(need?0xFFFFD166:OK,5));pill.addView(dot,d(10),d(10));TextView pt=text(pill,need?"A few steps left to finish setup":"Ready. Tap the voice icon on your watch.",14,0xFFFFFFFF,false);pt.setPadding(d(8),0,0,0);
     o.addView(pill,new LinearLayout.LayoutParams(-2,-2));
     LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.bottomMargin=d(14);page.addView(o,l);
     boolean more=!ears()||!always()||!battery()||!(has("READ_CONTACTS")&&has("CALL_PHONE")&&has("READ_CALENDAR")&&has("SEND_SMS"))||Build.VERSION.SDK_INT>=33&&!has("POST_NOTIFICATIONS");
