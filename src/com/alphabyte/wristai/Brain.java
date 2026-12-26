@@ -35,11 +35,26 @@ final class Brain {
     +" emergency only when the user is clearly calling for help in danger, such as 'help', 'emergency' or 'madad', never when they just want help with a question;"
     +" diagnostics (check the phone, watch, AI link and PC); protocol_run (value=name of a saved protocol from the facts);"
     +" protocol_save (value=its name, plus an extra JSON field \"steps\": a list of objects each with action, value, number, number2, note; allowed step actions: torch_on, torch_off, volume, timer, alarm, open_app, play_music, media_play_pause, note_add, task_add, task_list, briefing, events, weather, battery, time, date, diagnostics, announce_on, announce_off, say (value=the words to speak)); protocol_delete (value=name);"
-    +" web_search (value=search query) for news, scores, prices, or anything that may have changed recently."
+    +" remember (the user wants you to remember something for later: value=the fact, short, in their words, e.g. 'passport is in the blue bag'); recall (they ask about something they told you to remember and it is not in the facts: value=its key words); forget (value=key words of the memory to delete);"
+    +" place_remind (remind when leaving or reaching a saved place: value=what to remind, note=the place name as said, number=1 for leaving, 0 for reaching);"
+    +" recap (the user tells you about their day, often starting with 'my day': value=what they said, tidied into clear sentences in their language); week (they ask how their week went);"
+    +" news (a spoken roundup of the top headlines: value=a topic such as cricket, Pakistan or technology, or empty for the top news);"
+    +" web_search (value=search query) for scores, prices, or anything that may have changed recently, but use news for headlines."
     +"\nIf they ask for something no action covers, say so honestly and offer the closest thing.";
   }
   Reply decide(String rules,List<String[]> hist,String text,String wavB64)throws Exception{
     return parse(call(rules,hist,text,wavB64,true,false),text);
+  }
+  /** About one minute of spoken headlines. With no headlines it searches instead. */
+  String news(String heard,String data,boolean ur,String now)throws Exception{
+    if(data.isEmpty())return answer(heard,"",true,now);
+    String sys="You are a voice assistant on a smartwatch. Local time: "+now+". Give a spoken news roundup of about one minute: six to eight short sentences, one per story, most important first, using only the headlines given. "+(ur?"Answer in Urdu script.":"Answer in English.")+" No markdown, links, lists or emojis. Do not read source names.";
+    return clean(call(sys,new ArrayList<String[]>(),"The user asked: "+heard+"\nHeadlines:\n"+data,null,false,false));
+  }
+  /** A warm spoken summary of the week from the owner's own night recaps. */
+  String week(String recaps,boolean ur)throws Exception{
+    String sys="You are a voice assistant on a smartwatch. The user told you about each day. Give a warm spoken summary of their week in four to six short sentences: what they did, their wins, and anything that kept coming up. Call the user TJ once. "+(ur?"Answer in Urdu script.":"Answer in English.")+" No markdown, lists or emojis.";
+    return clean(call(sys,new ArrayList<String[]>(),"My days this week:\n"+recaps,null,false,false));
   }
   /** Second step for live data: turns a tool result, or a web search, into a spoken answer. */
   String answer(String heard,String data,boolean search,String now)throws Exception{

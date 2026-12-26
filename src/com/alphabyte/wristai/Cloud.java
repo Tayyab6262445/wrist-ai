@@ -2,10 +2,11 @@ package com.alphabyte.wristai;
 import android.app.*;import android.content.*;import android.os.*;import java.io.*;import java.net.*;import java.util.*;import org.json.*;
 /**
  * Watches the owner's Vercel and Railway projects. A crashed, failed or paused project sounds a one-minute beep on the watch.
- * A payment problem gives a notification and a spoken alert. The tokens stay on this phone and only go to vercel.com and railway.com.
+ * A payment problem gives a notification and a spoken alert. GitHub: failed Actions runs, review requests, assignments and comments are spoken.
+ * The tokens stay on this phone and only go to vercel.com, railway.com and api.github.com. GitHub is only read, never changed.
  */
 final class Cloud {
-  static String vercelApi="https://api.vercel.com",railwayApi="https://backboard.railway.com/graphql/v2";
+  static String vercelApi="https://api.vercel.com",railwayApi="https://backboard.railway.com/graphql/v2",githubApi="https://api.github.com";
   static final int EVERY_MIN=5;
   /** Something wrong with a project. loud: beep for a minute. key: the same problem is reported once until it goes away. */
   static final class Issue{final String key,text;final boolean loud;Issue(String k,String t,boolean l){key=k;text=t;loud=l;}public String toString(){return text;}}
@@ -86,28 +87,61 @@ final class Cloud {
     return o;
   }
 
+
+  // ---- GitHub (pure parsing, tested off the phone)
+  /** Unread notifications from GET /notifications worth telling: review requests, assignments, comments and mentions. */
+  static List<Issue> github(String json)throws JSONException{
+    List<Issue> o=new ArrayList<Issue>();JSONArray a=new JSONArray(json);
+    for(int i=0;i<a.length();i++){JSONObject n=a.optJSONObject(i);if(n==null||!n.optBoolean("unread",true))continue;JSONObject sj=n.optJSONObject("subject"),rp=n.optJSONObject("repository");if(sj==null)continue;
+      String why=n.optString("reason"),title=sj.optString("title"),repo=rp==null?"":rp.optString("name"),kind=sj.optString("type").equals("PullRequest")?"pull request":"issue",t;
+      if(why.equals("review_requested"))t="You're asked to review "+title+" in "+repo;
+      else if(why.equals("assign"))t="The "+kind+" "+title+" in "+repo+" is assigned to you";
+      else if(why.equals("mention")||why.equals("team_mention"))t="You were mentioned in "+title+" in "+repo;
+      else if(why.equals("comment")||why.equals("author"))t="New activity on your "+kind+" "+title+" in "+repo;
+      else continue;
+      o.add(new Issue("gh:n:"+n.optString("id")+":"+n.optString("updated_at"),t,false));}
+    return o;
+  }
+  /** Repositories from GET /user/repos pushed within two days: [full name, short name]. */
+  static List<String[]> repos(String json,long now)throws JSONException{List<String[]> o=new ArrayList<String[]>();JSONArray a=new JSONArray(json);
+    for(int i=0;i<a.length();i++){JSONObject r=a.optJSONObject(i);if(r==null||r.optBoolean("archived"))continue;long at=when(r.optString("pushed_at"));if(at>0&&now-at<=2*86400000L)o.add(new String[]{r.optString("full_name"),r.optString("name")});}return o;}
+  /** From GET /repos/x/actions/runs: the newest finished run of each workflow and branch, when it failed within a day. */
+  static List<Issue> runs(String json,String repo,long now)throws JSONException{List<Issue> o=new ArrayList<Issue>();JSONArray a=new JSONObject(json).optJSONArray("workflow_runs");if(a==null)return o;Set<String> seen=new HashSet<String>();
+    for(int i=0;i<a.length();i++){JSONObject r=a.optJSONObject(i);if(r==null||!r.optString("status").equals("completed"))continue;if(!seen.add(r.optString("workflow_id")+"|"+r.optString("head_branch")))continue;
+      String c=r.optString("conclusion");if((c.equals("failure")||c.equals("timed_out"))&&now-when(r.optString("updated_at",r.optString("created_at")))<=86400000L)
+        o.add(new Issue("gh:run:"+r.optString("id"),"GitHub Actions failed in "+repo+": "+r.optString("name","a workflow")+(r.optString("head_branch").isEmpty()?"":" on "+r.optString("head_branch")),false));}
+    return o;}
+  static long when(String iso){try{java.text.SimpleDateFormat f=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'",Locale.US);f.setTimeZone(TimeZone.getTimeZone("UTC"));return f.parse(iso).getTime();}catch(Exception e){return 0;}}
+  static List<Issue> githubCheck(String token)throws IOException,JSONException{
+    List<Issue> o=new ArrayList<Issue>();long now=System.currentTimeMillis();
+    for(String[] r:repos(http(githubApi+"/user/repos?sort=pushed&per_page=10&affiliation=owner",token,null),now))try{o.addAll(runs(http(githubApi+"/repos/"+r[0]+"/actions/runs?per_page=15",token,null),r[1],now));}catch(IOException e){}
+    // Fine-grained tokens cannot read notifications; then only the Actions part works.
+    try{o.addAll(github(http(githubApi+"/notifications",token,null)));}catch(IOException e){}
+    return o;
+  }
   // ---- running the check every few minutes
-  static boolean on(Context c){SharedPreferences p=Store.p(c);return p.getBoolean("cloud",true)&&(!p.getString("vercelToken","").isEmpty()||!p.getString("railwayToken","").isEmpty());}
+  static boolean on(Context c){SharedPreferences p=Store.p(c);return p.getBoolean("cloud",true)&&(!p.getString("vercelToken","").isEmpty()||!p.getString("railwayToken","").isEmpty()||!p.getString("githubToken","").isEmpty());}
   static void plan(Context c){AlarmManager a=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);PendingIntent i=PendingIntent.getBroadcast(c,12,new Intent(c,Wake.class).setAction("cloud"),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     if(on(c))a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,System.currentTimeMillis()+EVERY_MIN*60000L,i);else a.cancel(i);}
   private static volatile boolean busy;
   interface Done{void done(String summary);}
   /** Checks both services now. New problems sound the alarm once; a problem that clears can alarm again next time. */
   static void check(final Context x,final Done after){
-    final Context c=x.getApplicationContext();plan(c);if(!on(c)||busy){if(after!=null)after.done(on(c)?"Already checking":"Add a Vercel or Railway token first");return;}busy=true;
+    final Context c=x.getApplicationContext();plan(c);if(!on(c)||busy){if(after!=null)after.done(on(c)?"Already checking":"Add a Vercel, Railway or GitHub token first");return;}busy=true;
     final PowerManager.WakeLock w=((PowerManager)c.getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"wristai:cloud");w.acquire(90000);
     new Thread(){public void run(){final StringBuilder sum=new StringBuilder();final List<Issue> all=new ArrayList<Issue>();List<String> failed=new ArrayList<String>();SharedPreferences p=Store.p(c);
       try{
-        String vt=p.getString("vercelToken",""),rt=p.getString("railwayToken","");
+        String vt=p.getString("vercelToken",""),rt=p.getString("railwayToken",""),gt=p.getString("githubToken","");
         if(!vt.isEmpty())try{all.addAll(vercelCheck(vt));}catch(Exception e){failed.add("Vercel"+(e.getMessage()!=null&&e.getMessage().equals("token")?" (token not accepted)":""));Store.log(c,"Vercel check failed: "+e.getClass().getSimpleName());}
         if(!rt.isEmpty())try{all.addAll(railwayCheck(rt));}catch(Exception e){failed.add("Railway"+(e.getMessage()!=null&&e.getMessage().equals("token")?" (token not accepted)":""));Store.log(c,"Railway check failed: "+e.getClass().getSimpleName());}
+        if(!gt.isEmpty())try{all.addAll(githubCheck(gt));}catch(Exception e){failed.add("GitHub"+(e.getMessage()!=null&&e.getMessage().equals("token")?" (token not accepted)":""));Store.log(c,"GitHub check failed: "+e.getClass().getSimpleName());}
         JSONArray seen;try{seen=new JSONArray(p.getString("cloudSeen","[]"));}catch(JSONException e){seen=new JSONArray();}Set<String> old=new HashSet<String>();for(int i=0;i<seen.length();i++)old.add(seen.optString(i));
         JSONArray keep=new JSONArray();final List<Issue> fresh=new ArrayList<Issue>();for(Issue i:all){keep.put(i.key);if(!old.contains(i.key))fresh.add(i);}
         // A service that could not be checked keeps its old problems, so a network hiccup does not alarm twice.
-        for(String k:old)if(!contains(all,k)&&(failed.toString().contains("Vercel")&&k.startsWith("vercel:")||failed.toString().contains("Railway")&&k.startsWith("railway:")))keep.put(k);
-        for(Issue i:all)sum.append(sum.length()>0?"\n":"").append(i.text);if(all.isEmpty())sum.append(failed.isEmpty()?"All projects running":"");
+        for(String k:old)if(!contains(all,k)&&(failed.toString().contains("Vercel")&&k.startsWith("vercel:")||failed.toString().contains("Railway")&&k.startsWith("railway:")||failed.toString().contains("GitHub")&&k.startsWith("gh:")))keep.put(k);
+        int bad=0;for(Issue i:all){sum.append(sum.length()>0?"\n":"").append(i.text);if(!i.key.startsWith("gh:n:"))bad++;}if(all.isEmpty())sum.append(failed.isEmpty()?"All projects running":"");
         if(!failed.isEmpty())sum.append(sum.length()>0?"\n":"").append("Could not check ").append(android.text.TextUtils.join(" and ",failed));
-        p.edit().putString("cloudSeen",keep.toString()).putString("cloudState",sum.toString()).putLong("cloudAt",System.currentTimeMillis()).putInt("cloudBad",all.size()).apply();
+        p.edit().putString("cloudSeen",keep.toString()).putString("cloudState",sum.toString()).putLong("cloudAt",System.currentTimeMillis()).putInt("cloudBad",bad).apply();
         if(!fresh.isEmpty())new Handler(Looper.getMainLooper()).post(new Runnable(){public void run(){for(Issue i:fresh)raise(c,i);}});
       }finally{busy=false;if(w.isHeld())w.release();final String s=sum.toString();if(after!=null)new Handler(Looper.getMainLooper()).post(new Runnable(){public void run(){after.done(s);}});}
     }}.start();

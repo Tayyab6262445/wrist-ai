@@ -1,5 +1,5 @@
 package com.alphabyte.wristai;
-import static com.alphabyte.wristai.Sim.*;import android.app.*;import android.content.*;import android.location.Location;import android.health.connect.HealthConnectManager;import android.health.connect.datatypes.*;import java.util.*;import org.json.*;import sim.World;
+import static com.alphabyte.wristai.Sim.*;import android.app.*;import android.view.View;import android.content.*;import android.location.Location;import android.health.connect.HealthConnectManager;import android.health.connect.datatypes.*;import java.util.*;import org.json.*;import sim.World;
 class T3{
  static final long M=60000,H=60*M;static final List<android.health.connect.datatypes.Record> db=HealthConnectManager.db;
  static void hourIs(int h){Calendar c=Calendar.getInstance();c.set(Calendar.HOUR_OF_DAY,h);c.set(Calendar.MINUTE,20);Guard.skew=c.getTimeInMillis()-System.currentTimeMillis();}
@@ -72,4 +72,37 @@ class T3{
   rproj="{\"errors\":[{\"message\":\"Not Authorized. Workspace subscription is inactive\"}]}";World.ui(()->Cloud.check(World.app,null));
   ck(lg("Railway says your workspace is inactive",20000),"unpaid Railway workspace noticed");
   vproj="[]";rproj="{\"data\":{\"projects\":{\"edges\":[]}}}";Store.p(World.app).edit().remove("vercelToken").remove("railwayToken").commit();Cloud.vercelApi="https://api.vercel.com";Cloud.railwayApi="https://backboard.railway.com/graphql/v2";}
+
+ static String iso(long t){java.text.SimpleDateFormat f=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'",Locale.US);f.setTimeZone(TimeZone.getTimeZone("UTC"));return f.format(new Date(t));}
+ static void t35_remember(){
+  talk(j("remember","value","passport is in the blue bag"),j("recall","value","passport"),j("forget","value","passport"),j("recall","value","passport"),BYE);
+  ck(saw("you told me: passport is in the blue bag."),"recalls what it was told");ck(saw("Forgotten: passport is in the blue bag."),"forgets");ck(saw("You haven't told me anything about that."),"gone after forget");ck(Mind.mem(World.app).length()==0,"memory empty");
+  asked.clear();talk(j("remember","value","locker code is 4512"),j("none","reply","It's 4512."),BYE);ck(asked.stream().skip(1).anyMatch(o->o.toString().contains("locker code is 4512")),"memories reach the AI as facts");
+  Store.p(World.app).edit().putBoolean("private",true).commit();asked.clear();talk(j("none","reply","Hello."),BYE);ck(asked.stream().noneMatch(o->o.toString().contains("4512")),"private mode keeps memories on the phone");
+  Activity a=T2.home(5);ck(T2.shows(a,"locker code is 4512"),"Plan tab lists it");View d=T2.byDesc(a,"Delete: locker code is 4512");if(d!=null)World.ui(()->d.click());World.vsleep(300);ck(Mind.mem(World.app).length()==0,"delete from the app");World.ui(()->a.finish());}
+ static void t36_place_reminder(){
+  World.lastLoc=new Location(30.15,71.52,20);World.ui(()->Store.savePlace(World.app,"Home",""));hub();
+  talk(j("place_remind","value","take the charger","note","home","number",1),j("place_remind","value","x","note","Mars","number",1),BYE);
+  ck(saw("I don't know a place called Mars"),"unknown place");ck(Mind.rem(World.app).length()==1,"reminder saved");
+  loc(30.17,71.52,0);ck(hear("you're leaving Home. Remember: take the charger.",15000),"spoken on leaving");ck(Mind.rem(World.app).length()==0,"spoken once");
+  World.ui(()->{JSONArray r=Mind.rem(World.app);try{Mind.addRem(r,"water the plants",Store.places(World.app).getJSONObject(0),false,0);}catch(JSONException e){}Mind.rem(World.app,r);});
+  loc(30.15,71.52,0);ck(hear("you've reached Home. Remember: water the plants.",15000),"spoken on arriving");
+  Activity a=T2.home(2);ck(T2.shows(a,"Place reminders")&&T2.shows(a,"Add a place reminder"),"Places tab card");World.ui(()->a.finish());}
+ static void t37_recap_news(){
+  talk(j("recap","value","Shipped the ERP release and went to the gym."),BYE);ck(Mind.recaps(World.app).length()==1,"recap saved");
+  asked.clear();turn(j("week"));ai.add("TJ, a strong week: you shipped a release and kept up the gym.");talk(BYE);ck(saw("a strong week"),"week summary spoken");ck(asked.stream().anyMatch(o->o.toString().contains("Shipped the ERP release")),"recaps used for the week");
+  World.ui(()->Day.plan(World.app));ck(World.alarm("recap")!=null&&World.alarm("week")!=null,"night and Sunday alarms");hub();World.fire("recap");ck(hear("how was your day?",15000),"asks at night");
+  Mind.newsApi=U;rss="<rss><channel><item><title>Pakistan beat India by 5 wickets - Dawn News</title></item><item><title>Gold price falls in Karachi market today - Geo</title></item></channel></rss>";
+  asked.clear();turn(j("news","value","cricket"));ai.add("Pakistan beat India by five wickets. Gold fell in Karachi.");talk(BYE);
+  ck(saw("Pakistan beat India by five wickets."),"news spoken");ck(asked.stream().anyMatch(o->o.toString().contains("Pakistan beat India by 5 wickets")&&!o.toString().contains("Dawn News")),"headlines sent without sources");
+  rss="<rss></rss>";Mind.newsApi="https://news.google.com";}
+ static void t38_github(){Cloud.githubApi=U;World.ui(()->Hub.start(World.app));World.vsleep(800);Store.p(World.app).edit().putString("githubToken","g").commit();String at=iso(System.currentTimeMillis()-3600000);
+  ghRepos="[{\"full_name\":\"tj/wrist-ai\",\"name\":\"wrist-ai\",\"pushed_at\":\""+at+"\"}]";
+  ghRuns="{\"workflow_runs\":[{\"id\":9,\"name\":\"Release\",\"workflow_id\":1,\"head_branch\":\"main\",\"status\":\"completed\",\"conclusion\":\"failure\",\"updated_at\":\""+at+"\"}]}";
+  ghNotes="[{\"id\":\"5\",\"unread\":true,\"reason\":\"review_requested\",\"updated_at\":\""+at+"\",\"subject\":{\"title\":\"Add dark sky\",\"type\":\"PullRequest\"},\"repository\":{\"name\":\"wrist-ai\"}}]";
+  World.ui(()->Cloud.check(World.app,null));
+  ck(hear("GitHub Actions failed in wrist-ai: Release on main",20000),"failed run spoken");ck(hear("You're asked to review Add dark sky in wrist-ai",20000),"review request spoken");ck(!lg("Project alarm beeping",2000),"GitHub never beeps");
+  ck(Store.p(World.app).getInt("cloudBad",0)==1,"only the failed run counts as a problem");
+  World.ui(()->Cloud.check(World.app,null));World.vsleep(6000);ck(logCount("Project alert: GitHub Actions failed")==1,"told once");
+  ghRepos="[]";ghRuns="{\"workflow_runs\":[]}";ghNotes="[]";Store.p(World.app).edit().remove("githubToken").commit();Cloud.githubApi="https://api.github.com";}
 }

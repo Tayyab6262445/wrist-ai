@@ -166,6 +166,8 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
         o=brain.decide(Brain.rules(when,city,ask,facts,butler),hist,text,wav);
         if(o.action.equals("weather")){String c=o.value.isEmpty()?city:o.value;if(!c.isEmpty()){live();o.reply=brain.answer(o.heard,Brain.weather(c),false,when);}}
         else if(o.action.equals("web_search")){live();o.reply=brain.answer(o.heard.isEmpty()?o.value:o.heard,"",true,when);}
+        else if(o.action.equals("news")){live();boolean ur=Speech.urdu(o.heard)||Speech.urdu(o.reply);o.reply=brain.news(o.heard.isEmpty()?"the news":o.heard,Mind.headlines(o.value,ur),ur,when);}
+        else if(o.action.equals("week")){live();o.reply=Mind.weekSummary(getApplicationContext(),Speech.urdu(o.heard)||Speech.urdu(o.reply));}
       }catch(Brain.AudioRefused e){rf=true;}
       catch(java.net.UnknownHostException e){e1="I can't reach the internet.";}catch(java.net.ConnectException e){e1="I can't reach the AI server.";}catch(java.net.SocketTimeoutException e){e1="The AI took too long. Please try again.";}
       catch(java.io.IOException e){e1=e.getMessage()==null||e.getMessage().length()>90?"The connection failed. Please try again.":e.getMessage();}catch(Exception e){e1="The AI reply could not be read. Please try again.";}
@@ -210,6 +212,14 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     else if(a.startsWith("media_")){int k=mediaKey(a);link.close();press(k);finish();}
     else if(a.equals("volume")){try{int v=Math.max(0,Math.min(100,r.number));am.setStreamVolume(AudioManager.STREAM_MUSIC,Math.round(am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)*v/100f),0);say("Volume set to "+v+" percent.",false);}catch(RuntimeException e){say("Your phone blocked the volume change.",false);}}
     else if(a.equals("note_add")){if(r.value.isEmpty())say("What should I note down?",false);else{p.edit().putString("notes",p.getString("notes","")+r.value.replace('\n',' ')+"\n").apply();say(or(r.reply,"Noted."),false);}}
+    else if(a.equals("remember")){if(r.value.isEmpty())say("What should I remember?",false);else{try{org.json.JSONArray m=Mind.mem(this);Mind.remember(m,r.value,System.currentTimeMillis());Mind.mem(this,m);}catch(org.json.JSONException e){}say(or(r.reply,"Got it, I'll remember that."),false);}}
+    else if(a.equals("recall")){List<org.json.JSONObject> m=Mind.recall(Mind.mem(this),r.value.isEmpty()?r.heard:r.value,1);say(m.isEmpty()?"You haven't told me anything about that.":"On "+Mind.day(m.get(0).optLong("t"))+" you told me: "+m.get(0).optString("text")+".",false);}
+    else if(a.equals("forget")){org.json.JSONArray m=Mind.mem(this);String f=Mind.forget(m,r.value.isEmpty()?r.heard:r.value);if(f!=null)Mind.mem(this,m);say(f==null?"I couldn't find that in what you asked me to remember.":"Forgotten: "+f+".",false);}
+    else if(a.equals("place_remind")){org.json.JSONObject pl=Mind.place(Store.places(this),r.note);
+      if(r.value.isEmpty())say("What should I remind you about?",false);else if(pl==null)say(r.note.isEmpty()?"Which place? Say for example, when I leave home.":"I don't know a place called "+r.note+" yet. Go there and say, save this place as "+r.note+".",false);
+      else{try{org.json.JSONArray m=Mind.rem(this);Mind.addRem(m,r.value,pl,r.number==1,System.currentTimeMillis());Mind.rem(this,m);}catch(org.json.JSONException e){}say(or(r.reply,"I'll remind you when you "+(r.number==1?"leave ":"reach ")+pl.optString("name")+"."),false);}}
+    else if(a.equals("recap")){if(r.value.isEmpty())say("Tell me about your day.",false);else{Mind.recap(this,r.value,System.currentTimeMillis());say(or(r.reply,"Saved your day. Sleep well, TJ."),false);}}
+    else if(a.equals("news")||a.equals("week"))say(or(r.reply,"I couldn't get that right now."),false);
     else if(a.equals("note_read")){String n=p.getString("notes","").trim();say(n.isEmpty()?"You have no notes.":"Your notes. "+n.replace("\n",". ")+".",false);}
     else if(a.equals("place_save")){if(r.value.isEmpty())say("What should I call this place?",false);else{String bad=Store.savePlace(this,r.value,r.note);say(bad!=null?bad:or(r.reply,"Saved as "+r.value+"."),false);}}
     else if(a.equals("place_note")){boolean ok=false;try{org.json.JSONArray l=Store.places(this);for(int i=0;i<l.length();i++)if(l.getJSONObject(i).optString("name").equalsIgnoreCase(r.value)){l.getJSONObject(i).put("note",r.note);ok=true;}Store.places(this,l);}catch(org.json.JSONException e){}say(ok?or(r.reply,"Okay, I'll remind you there."):"I don't know a place called "+r.value+" yet.",false);}

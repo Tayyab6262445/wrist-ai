@@ -2,7 +2,8 @@ package com.alphabyte.wristai;
 import android.app.*;import android.content.*;import android.database.Cursor;import android.net.Uri;import android.os.*;import java.util.*;import org.json.*;
 /** Your day: task reminders, calendar alerts and the morning briefing. */
 final class Day {
-  static JSONArray tasks(Context c){return Books.arr(Store.p(c).getString("tasks","[]"));}
+  /** Today's list. Unfinished tasks from earlier days move to today by themselves. */
+  static JSONArray tasks(Context c){JSONArray a=Books.arr(Store.p(c).getString("tasks","[]"));if(Books.roll(a,today())>0)Store.p(c).edit().putString("tasks",a.toString()).commit();return a;}
   static void tasks(Context c,JSONArray a){
     JSONArray k=new JSONArray();String old=Books.ymd(System.currentTimeMillis()-14*86400000L);for(int i=0;i<a.length();i++){JSONObject t=a.optJSONObject(i);if(t!=null&&!(t.optBoolean("done")&&t.optString("day").compareTo(old)<0))k.put(t);}
     Store.p(c).edit().putString("tasks",k.toString()).commit();plan(c);if(Books.open(k,Books.ymd(System.currentTimeMillis())).isEmpty())((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(55);}
@@ -26,6 +27,8 @@ final class Day {
     SharedPreferences p=Store.p(c);long now=System.currentTimeMillis();alarm(c,5,"tasks",p.getBoolean("say_tasks",true)?Books.next(tasks(c),now,every(c)):0);
     long next=0;if(p.getBoolean("say_events",true)){int before=p.getInt("eventMin",15);for(Event e:events(c,now,now+24*3600000L)){if(e.all)continue;long t=e.at-before*60000L;if(t<=now||told(c,e))continue;next=t;break;}}alarm(c,6,"event",next);
     long b=0;if(p.getBoolean("say_brief",true)){int m=p.getInt("briefAt",8*60);b=Books.at(now,0,0)+m*60000L;if(b<=now)b=Books.at(now,1,0)+m*60000L;}alarm(c,7,"brief",b);
+    long r=0;if(p.getBoolean("say_recap",true)){int m=p.getInt("recapAt",22*60);r=Books.at(now,0,0)+m*60000L;if(r<=now)r=Books.at(now,1,0)+m*60000L;}alarm(c,13,"recap",r);
+    alarm(c,14,"week",p.getBoolean("say_week",true)?Books.weekly(now,Calendar.SUNDAY,20*60):0);
   }
   private static boolean told(Context c,Event e){return Store.p(c).getString("eventsTold","").contains("|"+e.id+"@"+e.at);}
   static void eventDue(Context c){

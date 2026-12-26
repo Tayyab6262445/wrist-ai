@@ -53,7 +53,7 @@ final class Store {
     StringBuilder s=new StringBuilder(Prayer.facts(c));JSONArray a=places(c);String in="";try{in=new JSONObject(p(c).getString("placeState","{}")).optString("in","");}catch(JSONException e){}
     if(a.length()>0){s.append("Saved places: ");for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);s.append(o.optString("name")).append(o.optString("id").equals(in)?" (the user is here now)":"").append(o.optString("note").isEmpty()?"":", note: "+o.optString("note")).append("; ");}}
     if(System.currentTimeMillis()-p(c).getLong("askAt",0)<60*60000L)s.append("The user was just asked to name the new place they are at. If they say a name, use place_save.");
-    return s.append(Day.facts(c)).append(rt).toString();
+    return s.append(Day.facts(c)).append(Mind.facts(c)).append(rt).toString();
   }
   static List<String[]> history(Context c){
     List<String[]> l=new ArrayList<String[]>();if(System.currentTimeMillis()-p(c).getLong("histAt",0)>30*60000L)return l;

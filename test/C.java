@@ -24,6 +24,21 @@ public static void main(String[] a)throws Exception{
  ok("Railway".equals(Cloud.bill("Railway","Your card was declined")),"railway card");ok("Railway".equals(Cloud.bill("Team","Unpaid invoice at railway.com")),"railway link");
  ok(Cloud.bill("Pakistan Railways","Payment received for your ticket")==null,"train ticket ignored");ok(Cloud.bill("Vercel","Your deployment is ready")==null,"not about money");
  ok(Cloud.bill("Ali","Pay me back for lunch")==null,"other people");ok(Cloud.bill(null,null)==null,"empty");
+ // GitHub
+ long now=System.currentTimeMillis();String iso=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'",Locale.US){{setTimeZone(TimeZone.getTimeZone("UTC"));}}.format(new Date(now-3600000)),old="2020-01-01T00:00:00Z";
+ List<Cloud.Issue> g=Cloud.github("[{\"id\":\"1\",\"unread\":true,\"reason\":\"review_requested\",\"updated_at\":\"x\",\"subject\":{\"title\":\"Fix login\",\"type\":\"PullRequest\"},\"repository\":{\"name\":\"erp\"}},"
+  +"{\"id\":\"2\",\"unread\":true,\"reason\":\"assign\",\"updated_at\":\"y\",\"subject\":{\"title\":\"Crash on save\",\"type\":\"Issue\"},\"repository\":{\"name\":\"erp\"}},"
+  +"{\"id\":\"3\",\"unread\":true,\"reason\":\"subscribed\",\"updated_at\":\"z\",\"subject\":{\"title\":\"Noise\",\"type\":\"Issue\"},\"repository\":{\"name\":\"erp\"}},"
+  +"{\"id\":\"4\",\"unread\":false,\"reason\":\"mention\",\"updated_at\":\"z\",\"subject\":{\"title\":\"Read\",\"type\":\"Issue\"},\"repository\":{\"name\":\"erp\"}}]");
+ ok(g.size()==2&&g.get(0).text.equals("You're asked to review Fix login in erp")&&g.get(1).text.equals("The issue Crash on save in erp is assigned to you")&&!g.get(0).loud&&g.get(0).key.equals("gh:n:1:x"),"github notes "+g);
+ List<String[]> rp=Cloud.repos("[{\"full_name\":\"tj/erp\",\"name\":\"erp\",\"pushed_at\":\""+iso+"\"},{\"full_name\":\"tj/old\",\"name\":\"old\",\"pushed_at\":\""+old+"\"},{\"full_name\":\"tj/arch\",\"name\":\"arch\",\"archived\":true,\"pushed_at\":\""+iso+"\"}]",now);
+ ok(rp.size()==1&&rp.get(0)[0].equals("tj/erp"),"recent repos");
+ List<Cloud.Issue> ru=Cloud.runs("{\"workflow_runs\":[{\"id\":10,\"name\":\"CI\",\"workflow_id\":1,\"head_branch\":\"main\",\"status\":\"completed\",\"conclusion\":\"success\",\"updated_at\":\""+iso+"\"},"
+  +"{\"id\":9,\"name\":\"CI\",\"workflow_id\":1,\"head_branch\":\"main\",\"status\":\"completed\",\"conclusion\":\"failure\",\"updated_at\":\""+iso+"\"},"
+  +"{\"id\":8,\"name\":\"Release\",\"workflow_id\":2,\"head_branch\":\"main\",\"status\":\"completed\",\"conclusion\":\"failure\",\"updated_at\":\""+iso+"\"},"
+  +"{\"id\":7,\"name\":\"Deploy\",\"workflow_id\":3,\"head_branch\":\"dev\",\"status\":\"completed\",\"conclusion\":\"failure\",\"updated_at\":\""+old+"\"},"
+  +"{\"id\":6,\"name\":\"Lint\",\"workflow_id\":4,\"head_branch\":\"main\",\"status\":\"in_progress\",\"conclusion\":null,\"updated_at\":\""+iso+"\"}]}","erp",now);
+ ok(ru.size()==1&&ru.get(0).text.equals("GitHub Actions failed in erp: Release on main")&&ru.get(0).key.equals("gh:run:8"),"runs "+ru);ok(Cloud.when("2026-12-27T10:00:00Z")>0&&Cloud.when("bad")==0,"iso");
  // Alarm sound: one second of 16 kHz audio with a real WAV header
  byte[] w=Cloud.beep();ok(w.length==44+32000&&w[0]=='R'&&w[8]=='W',"beep wav");
  System.out.println(n+" cloud checks, "+f+" failed");System.exit(f==0?0:1);}}

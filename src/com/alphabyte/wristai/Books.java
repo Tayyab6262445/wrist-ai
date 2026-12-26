@@ -16,6 +16,11 @@ final class Books {
   static long end(JSONObject t,long now){return Math.max(at(now,0,TO),start(t,now));}
   /** id, or -1 for everything due today. Returns how many were ticked. */
   static int done(JSONArray a,int id,String today,boolean v)throws JSONException{int n=0;for(int i=0;i<a.length();i++){JSONObject t=a.getJSONObject(i);if(t.getBoolean("done")!=v&&(t.getInt("id")==id||id==-1&&t.getString("day").equals(today))){t.put("done",v);if(v)t.put("doneAt",System.currentTimeMillis());n++;}}return n;}
+  /** Moves unfinished tasks from earlier days to today, remembering the first day in "from". Returns how many moved. */
+  static int roll(JSONArray a,String today){int n=0;for(int i=0;i<a.length();i++){JSONObject t=a.optJSONObject(i);if(t==null||t.optBoolean("done"))continue;String d=t.optString("day");if(d.isEmpty()||d.compareTo(today)>=0)continue;
+    try{if(!t.has("from"))t.put("from",d);t.put("day",today);n++;}catch(JSONException e){}}return n;}
+  /** The next given weekday (Calendar.SUNDAY...) at minutes after midnight, after now. */
+  static long weekly(long now,int weekday,int minutes){Calendar c=Calendar.getInstance();c.setTimeInMillis(at(now,0,0));while(c.get(Calendar.DAY_OF_WEEK)!=weekday||c.getTimeInMillis()+minutes*60000L<=now)c.add(Calendar.DATE,1);return c.getTimeInMillis()+minutes*60000L;}
   static List<JSONObject> open(JSONArray a,String day){List<JSONObject> o=new ArrayList<JSONObject>();for(int i=0;i<a.length();i++){JSONObject t=a.optJSONObject(i);if(t!=null&&!t.optBoolean("done")&&t.optString("day").equals(day))o.add(t);}return o;}
   static List<JSONObject> late(JSONArray a,String today){List<JSONObject> o=new ArrayList<JSONObject>();for(int i=0;i<a.length();i++){JSONObject t=a.optJSONObject(i);if(t!=null&&!t.optBoolean("done")&&t.optString("day").compareTo(today)<0)o.add(t);}return o;}
   static long at(long now,int plusDays,int hour){Calendar c=Calendar.getInstance();c.setTimeInMillis(now);c.add(Calendar.DATE,plusDays);c.set(Calendar.HOUR_OF_DAY,hour);c.set(Calendar.MINUTE,0);c.set(Calendar.SECOND,0);c.set(Calendar.MILLISECOND,0);return c.getTimeInMillis();}

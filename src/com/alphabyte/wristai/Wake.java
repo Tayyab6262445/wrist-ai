@@ -12,6 +12,8 @@ public class Wake extends BroadcastReceiver {
     if(a.equals("tasks")){Day.tasksDue(c);return;}
     if(a.equals("event")){Day.eventDue(c);return;}
     if(a.equals("brief")){Day.briefNow(c);return;}
+    if(a.equals("recap")){Day.plan(c);Mind.nightAsk(c);return;}
+    if(a.equals("week")){Day.plan(c);Mind.weekNow(c);return;}
     if(a.equals("taskdone")){Day.doneFromNote(c,i.getIntExtra("id",0));return;}
     if(a.equals("prayer")){
       int n=i.getIntExtra("i",0);long late=System.currentTimeMillis()-i.getLongExtra("t",0);Prayer.schedule(c);

@@ -187,8 +187,8 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
   public void onLocationChanged(Location l){
     Store.location(this,l);if(!Store.p(this).getBoolean("places",true)||l.hasAccuracy()&&l.getAccuracy()>250)return;
     try{
-      PlaceLogic g=new PlaceLogic(Store.p(this).getString("placeState","{}"));int e=g.update(Store.places(this),l.getLatitude(),l.getLongitude(),l.hasAccuracy()?l.getAccuracy():100,System.currentTimeMillis());
-      Store.p(this).edit().putString("placeState",g.s.toString()).apply();Guard.moved(this,g.s.optString("in",""));
+      PlaceLogic g=new PlaceLogic(Store.p(this).getString("placeState","{}"));String was=g.s.optString("in","");int e=g.update(Store.places(this),l.getLatitude(),l.getLongitude(),l.hasAccuracy()?l.getAccuracy():100,System.currentTimeMillis());
+      Store.p(this).edit().putString("placeState",g.s.toString()).apply();Guard.moved(this,g.s.optString("in",""));Mind.moved(this,was,g.s.optString("in",""));
       if(e==PlaceLogic.ARRIVED){String n=g.place.optString("name"),t=g.place.optString("note");note(this,"answers",52,"You've reached "+n+". "+t,null);say(this,Lines.arrived(n,t,Store.urdu(this)),PLACE);}
       else if(e==PlaceLogic.NEW&&Store.p(this).getBoolean("askNew",true)){Store.p(this).edit().putLong("askAt",System.currentTimeMillis()).putFloat("askLat",(float)l.getLatitude()).putFloat("askLon",(float)l.getLongitude()).apply();
         note(this,"answers",53,"New place. Tap to give it a name.",HomeActivity.class);say(this,Lines.newPlace(Store.urdu(this)),PLACE);}

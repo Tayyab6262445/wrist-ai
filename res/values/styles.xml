@@ -1,9 +1,9 @@
 <resources>
-<!-- Owner's palette: background FFF7F8, soft pink FCE8ED, primary pink D6457E, buttons A8245B (deepened from D98FA3 and B96880 in 7.7), text 47343B, cards FFFFFF. -->
-<color name="bg">#FFF7F8</color><color name="blush">#FCE8ED</color><color name="rose">#D6457E</color><color name="button">#A8245B</color><color name="ink">#47343B</color><color name="soft">#8A7380</color><color name="card">#FFFFFF</color>
+<!-- Owner's palette since 7.9 (from his student portal): background F6F4F1, red E63946, dark hero 1E1416 to B0202F, yellow FFC629, text 1C1C1E, cards FFFFFF. -->
+<color name="bg">#F6F4F1</color><color name="blush">#FDE8EA</color><color name="rose">#F0475A</color><color name="button">#E63946</color><color name="ink">#1C1C1E</color><color name="soft">#6E6A6B</color><color name="card">#FFFFFF</color>
 <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
 <item name="android:colorAccent">@color/button</item><item name="android:colorPrimary">@color/button</item><item name="android:colorPrimaryDark">@color/bg</item>
-<item name="android:colorControlActivated">@color/button</item><item name="android:colorControlNormal">@color/soft</item><item name="android:colorControlHighlight">#26A8245B</item>
+<item name="android:colorControlActivated">@color/button</item><item name="android:colorControlNormal">@color/soft</item><item name="android:colorControlHighlight">#26E63946</item>
 <item name="android:textColorPrimary">@color/ink</item><item name="android:textColorSecondary">@color/soft</item>
 <item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/card</item>
 <item name="android:windowLightStatusBar">true</item>
