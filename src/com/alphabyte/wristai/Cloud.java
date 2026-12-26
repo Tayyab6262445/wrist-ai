@@ -88,7 +88,7 @@ final class Cloud {
 
   // ---- running the check every few minutes
   static boolean on(Context c){SharedPreferences p=Store.p(c);return p.getBoolean("cloud",true)&&(!p.getString("vercelToken","").isEmpty()||!p.getString("railwayToken","").isEmpty());}
-  static void plan(Context c){AlarmManager a=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);PendingIntent i=PendingIntent.getBroadcast(c,8,new Intent(c,Wake.class).setAction("cloud"),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+  static void plan(Context c){AlarmManager a=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);PendingIntent i=PendingIntent.getBroadcast(c,12,new Intent(c,Wake.class).setAction("cloud"),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     if(on(c))a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,System.currentTimeMillis()+EVERY_MIN*60000L,i);else a.cancel(i);}
   private static volatile boolean busy;
   interface Done{void done(String summary);}

@@ -49,7 +49,7 @@ class T3{
  static void t6f_no_wakeup_sensor(){android.hardware.SensorManager.wake=false;hourIs(15);only();hub();ck(android.hardware.SensorManager.trig!=null,"first movement wakes it");World.ui(()->android.hardware.SensorManager.trig.onTrigger(null));World.vsleep(1000);World.stopSvc();World.vsleep(1000);reset("t6f none");android.hardware.SensorManager.none=true;hub();ck(applog().contains("no step sensor"),"no sensor is fine");}
  static void t6g_call_wins(){only("heart");hourIs(15);high();World.mode=2;hub();World.vsleep(9000);ck(!saw("WATCH"),"waits during a call");World.mode=0;ck(hear("your watch shows your heart rate",20000),"speaks afterwards");}
  static void t6h_urdu(){p().edit().putBoolean("alertsUrdu",true).commit();only("walk","heart");hourIs(15);high();hub();ck(hear("WATCH: ٹی جے، گھڑی کے مطابق",20000),"heart in Urdu "+tail(5));walk(16,115,1.4,true);still(6);ck(saw("کلومیٹر ہو گئے")&&saw("واک مکمل"),"walk in Urdu "+only2("WATCH"));}
- static int count(String x){int n=0;synchronized(World.log){for(String s:World.log)if(s.contains(x))n++;}return n;}
+ static String alog(){return Store.p(World.app).getString("log","");}static int count(String x){String l=alog();int n=0,i=0;while((i=l.indexOf(x,i))>=0){n++;i+=x.length();}return n;}static boolean lg(String x,long ms){return World.until(ms,()->alog().contains(x));}
  static void t33_projects(){
   Cloud.vercelApi=U;Cloud.railwayApi=U+"/graphql";World.ui(()->Hub.start(World.app));World.vsleep(800);
   Store.p(World.app).edit().putString("vercelToken","v").putString("railwayToken","r").commit();
@@ -57,19 +57,19 @@ class T3{
   rproj="{\"data\":{\"projects\":{\"edges\":[{\"node\":{\"id\":\"r1\",\"name\":\"api\",\"services\":{\"edges\":[{\"node\":{\"id\":\"s1\",\"name\":\"web\"}}]}}}]}}}";
   rdep="{\"data\":{\"deployments\":{\"edges\":[{\"node\":{\"id\":\"x1\",\"status\":\"CRASHED\"}}]}}}";
   World.ui(()->Cloud.check(World.app,null));
-  ck(hear("Project alert: Vercel project shop is paused",20000),"paused Vercel project found");ck(hear("Project alert: Railway service web in api has crashed",20000),"crashed Railway service found");
-  ck(hear("Project alarm beeping",20000),"alarm beeps");ck(!saw("blog"),"healthy project stays quiet");ck(count("Project alarm beeping")==1,"one alarm for both problems");
+  ck(lg("Project alert: Vercel project shop is paused",20000),"paused Vercel project found");ck(lg("Project alert: Railway service web in api has crashed",20000),"crashed Railway service found");
+  ck(lg("Project alarm beeping",20000),"alarm beeps");ck(!saw("blog"),"healthy project stays quiet");ck(count("Project alarm beeping")==1,"one alarm for both problems");
   tap();World.vsleep(20000);ck(Hub.sirenOn(),"a tap on the watch does not stop the alarm");
   World.ui(()->{for(Activity x:new ArrayList<>(World.acts))x.finish();});World.vsleep(15000);ck(Hub.sirenOn(),"still beeping after 35 seconds");
-  ck(hear("Project alarm finished",40000),"alarm ends after a minute");ck(!Hub.sirenOn(),"quiet again");
+  ck(lg("Project alarm finished",40000),"alarm ends after a minute");ck(!Hub.sirenOn(),"quiet again");
   ck(hear("TJ, Vercel project shop is paused.",60000),"the problem is spoken after the beeps");
   World.ui(()->Cloud.check(World.app,null));World.vsleep(8000);ck(count("Project alarm beeping")==1,"same problem does not alarm again");
   rdep="{\"data\":{\"deployments\":{\"edges\":[{\"node\":{\"id\":\"x2\",\"status\":\"FAILED\"}}]}}}";World.ui(()->Cloud.check(World.app,null));
   ck(World.until(20000,()->count("Project alarm beeping")==2),"a new failure alarms");World.vsleep(3000);World.mode=1;
-  ck(hear("Project alarm stopped for a phone call",5000),"a real phone call stops the alarm");World.mode=0;
-  World.ui(()->Cloud.heard(World.app,"Vercel","Your payment failed. Update your card."));ck(hear("Project alert: Vercel sent an email about a payment",5000),"payment email noticed");
-  World.ui(()->Cloud.heard(World.app,"Pakistan Railways","Payment received for your ticket"));World.vsleep(1000);ck(!saw("Railway sent an email"),"train tickets are not Railway bills");
+  ck(lg("Project alarm stopped for a phone call",5000),"a real phone call stops the alarm");World.mode=0;
+  World.ui(()->Cloud.heard(World.app,"Vercel","Your payment failed. Update your card."));ck(lg("Project alert: Vercel sent an email about a payment",5000),"payment email noticed");
+  World.ui(()->Cloud.heard(World.app,"Pakistan Railways","Payment received for your ticket"));World.vsleep(1000);ck(!alog().contains("Railway sent an email"),"train tickets are not Railway bills");
   rproj="{\"errors\":[{\"message\":\"Not Authorized. Workspace subscription is inactive\"}]}";World.ui(()->Cloud.check(World.app,null));
-  ck(hear("Railway says your workspace is inactive",20000),"unpaid Railway workspace noticed");
+  ck(lg("Railway says your workspace is inactive",20000),"unpaid Railway workspace noticed");
   vproj="[]";rproj="{\"data\":{\"projects\":{\"edges\":[]}}}";Store.p(World.app).edit().remove("vercelToken").remove("railwayToken").commit();Cloud.vercelApi="https://api.vercel.com";Cloud.railwayApi="https://backboard.railway.com/graphql/v2";}
 }
