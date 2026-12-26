@@ -18,7 +18,7 @@ jobs:
       # First 12 hex digits of the signing certificate's SHA-256. Phones refuse an update signed with any other key.
       CERT: 351bad17c866
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Read version
         id: v
@@ -44,7 +44,7 @@ jobs:
           printf %s "$PASS" > key.pass
 
       - name: Build
-        run: ANDROID_JAR=/usr/lib/android-sdk/platforms/android-23/android.jar ANDROID_NEW="$ANDROID_HOME/platforms/android-36/android.jar" ./build.sh
+        run: ANDROID_JAR=/usr/lib/android-sdk/platforms/android-23/android.jar ANDROID_NEW="$ANDROID_HOME/platforms/android-36/android.jar" bash build.sh
 
       - name: Check signature
         run: |
@@ -62,7 +62,7 @@ jobs:
           grep -q "ALL PASS" t.txt
 
       - name: Keep the APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: Wrist_AI-${{ steps.v.outputs.code }}
           path: Wrist_AI.apk
