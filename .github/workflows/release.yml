@@ -32,7 +32,16 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq aapt dalvik-exchange zipalign apksigner libandroid-23-java >/dev/null
+          sudo apt-get install -y -qq libandroid-json-java >/dev/null 2>&1 || echo "no libandroid-json-java"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" >/dev/null
+          # The phone's own org.json when the system has it, otherwise the standard one.
+          J=$(ls /usr/share/java/*json*android*.jar /usr/share/java/com.android.json*.jar 2>/dev/null | head -1)
+          if [ -z "$J" ]; then curl -sSfLo "$RUNNER_TEMP/json.jar" https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar; J="$RUNNER_TEMP/json.jar"; fi
+          echo "JSON=$J" >> "$GITHUB_ENV"; echo "org.json: $J"
+          echo "A23=/usr/lib/android-sdk/platforms/android-23/android.jar" >> "$GITHUB_ENV"
+          curl -sSfLo "$RUNNER_TEMP/asm.jar" https://repo1.maven.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.jar
+          curl -sSfLo "$RUNNER_TEMP/asm-tree.jar" https://repo1.maven.org/maven2/org/ow2/asm/asm-tree/9.7.1/asm-tree-9.7.1.jar
+          echo "ASM=$RUNNER_TEMP/asm.jar:$RUNNER_TEMP/asm-tree.jar" >> "$GITHUB_ENV"
 
       - name: Signing key
         env:
@@ -54,13 +63,31 @@ jobs:
       - name: Rule tests
         timeout-minutes: 15
         run: |
-          curl -sSfLo json.jar https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
-          A=/usr/lib/android-sdk/platforms/android-23/android.jar
           mkdir -p out/test
-          javac -nowarn -encoding UTF-8 -cp "out/cls:json.jar:$A" -d out/test test/B.java test/T.java test/Extra.java
-          timeout 600 java -cp "out/test:out/cls:json.jar:$A" com.alphabyte.wristai.B
-          set -o pipefail; timeout 600 java -cp "out/test:out/cls:json.jar:$A" com.alphabyte.wristai.T | tee t.txt
+          javac -nowarn -encoding UTF-8 -cp "out/cls:$JSON:$A23" -d out/test test/*.java
+          timeout 600 java -cp "out/test:out/cls:$JSON:$A23" com.alphabyte.wristai.B
+          set -o pipefail; timeout 600 java -cp "out/test:out/cls:$JSON:$A23" com.alphabyte.wristai.T | tee t.txt
           grep -q "ALL PASS" t.txt
+
+      - name: Phone simulator tests
+        timeout-minutes: 30
+        run: bash sim/ci.sh
+
+      - name: Screenshots of every tab
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p shots
+          for f in /tmp/ui/*.html; do [ -f "$f" ] || continue; n=$(basename "$f" .html); google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=412,2400 --screenshot="shots/$n.png" "file://$f" >/dev/null 2>&1 || true; done
+          ls shots
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: screens-${{ github.run_number }}
+          path: shots
+          if-no-files-found: ignore
 
       - name: Keep the APK
         uses: actions/upload-artifact@v5
