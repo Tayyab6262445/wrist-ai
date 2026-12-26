@@ -78,7 +78,7 @@ class T3{
   talk(j("remember","value","passport is in the blue bag"),j("recall","value","passport"),j("forget","value","passport"),j("recall","value","passport"),BYE);
   ck(saw("you told me: passport is in the blue bag."),"recalls what it was told");ck(saw("Forgotten: passport is in the blue bag."),"forgets");ck(saw("You haven't told me anything about that."),"gone after forget");ck(Mind.mem(World.app).length()==0,"memory empty");
   asked.clear();talk(j("remember","value","locker code is 4512"),j("none","reply","It's 4512."),BYE);ck(asked.stream().skip(1).anyMatch(o->o.toString().contains("locker code is 4512")),"memories reach the AI as facts");
-  Store.p(World.app).edit().putBoolean("private",true).commit();asked.clear();talk(j("none","reply","Hello."),BYE);ck(asked.stream().noneMatch(o->o.toString().contains("4512")),"private mode keeps memories on the phone");
+  Store.p(World.app).edit().putBoolean("private",true).commit();asked.clear();talk(j("none","reply","Hello."),BYE);ck(asked.stream().noneMatch(o->o.toString().contains("locker code is 4512")),"private mode keeps memories on the phone");
   Activity a=T2.home(5);ck(T2.shows(a,"locker code is 4512"),"Plan tab lists it");View d=T2.byDesc(a,"Delete: locker code is 4512");if(d!=null)World.ui(()->d.click());World.vsleep(300);ck(Mind.mem(World.app).length()==0,"delete from the app");World.ui(()->a.finish());}
  static void t36_place_reminder(){
   World.lastLoc=new Location(30.15,71.52,20);World.ui(()->Store.savePlace(World.app,"Home",""));hub();

@@ -15,5 +15,5 @@ one(){ rm -rf /tmp/sf$1; c=0; timeout 900 java -Duser.timezone=Pacific/Auckland 
 (one t1; one t3; one t4; one t5; one t80; one t81; one t82; one t83; one t85; one t86; one t90; one t91; one t92; one t93; one t94; one t95) &
 wait
 bad=0
-for f in /tmp/x*; do g=${f#/tmp/x}; c=$(cat $f); echo "== $g exit $c: $(grep 'checks passed' /tmp/r$g.txt || echo 'no result')"; [ "$c" = 0 ] || { bad=1; grep -A6 'FAIL\|TEST ERROR' /tmp/r$g.txt | head -60; }; done
+for f in /tmp/x*; do g=${f#/tmp/x}; c=$(cat $f); echo "== $g exit $c: $(grep 'checks passed' /tmp/r$g.txt || echo 'no result')"; [ "$c" = 0 ] || { bad=1; grep -A6 'FAIL\|TEST ERROR' /tmp/r$g.txt | head -60; echo "-- full output of $g:"; grep -v "^[[:space:]]*$" /tmp/r$g.txt | tail -400; }; done
 exit $bad
