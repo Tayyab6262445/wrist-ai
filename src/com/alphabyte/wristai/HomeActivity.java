@@ -63,7 +63,7 @@ public class HomeActivity extends Activity {
     final EditText fe=e;final boolean[] shown={false};LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.addView(e,new LinearLayout.LayoutParams(0,-2,1));
     final ImageView eye=icon(R.drawable.ic_eye,PINK,0,24,0);eye.setPadding(d(10),d(10),d(10),d(10));eye.setContentDescription("Show "+label);
     eye.setOnClickListener(new View.OnClickListener(){public void onClick(View v){shown[0]=!shown[0];fe.setInputType(InputType.TYPE_CLASS_TEXT|(shown[0]?InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD:InputType.TYPE_TEXT_VARIATION_PASSWORD));
-      try{fe.setSelection(fe.getText().length());}catch(RuntimeException x){}eye.setImageResource(shown[0]?R.drawable.ic_eye_off:R.drawable.ic_eye);eye.setContentDescription((shown[0]?"Hide ":"Show ")+label);}});
+      try{fe.setSelection(fe.length());}catch(RuntimeException x){}eye.setImageResource(shown[0]?R.drawable.ic_eye_off:R.drawable.ic_eye);eye.setContentDescription((shown[0]?"Hide ":"Show ")+label);}});
     row.addView(eye,d(44),d(44));to.addView(row,-1,-2);return e;}
   private void save(String k,String v){p().edit().putString(k,v).apply();}
   private EditText field(ViewGroup to,String label,final String key,String v,int type){return field(to,label,v,type,new Txt(){public void is(String s){save(key,s);}});}
