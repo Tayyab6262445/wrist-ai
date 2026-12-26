@@ -58,14 +58,14 @@ class T3{
   rdep="{\"data\":{\"deployments\":{\"edges\":[{\"node\":{\"id\":\"x1\",\"status\":\"CRASHED\"}}]}}}";
   World.ui(()->Cloud.check(World.app,null));
   ck(lg("Project alert: Vercel project shop is paused",20000),"paused Vercel project found");ck(lg("Project alert: Railway service web in api has crashed",20000),"crashed Railway service found");
-  ck(lg("Project alarm beeping",20000),"alarm beeps");ck(!saw("blog"),"healthy project stays quiet");ck(logCount("Project alarm beeping")==1,"one alarm for both problems");
+  ck(lg("Project alarm beeping",20000),"alarm beeps");ck(!saw("blog"),"healthy project stays quiet");ck(logCount("Project alarm beeping on")==1,"one alarm for both problems");
   tap();ck(lg("Project alarm beeping, not starting",5000),"no voice session over the alarm");World.vsleep(20000);ck(Hub.sirenOn(),"a tap on the watch does not stop the alarm");
   World.ui(()->{for(Activity x:new ArrayList<>(World.acts))x.finish();});World.vsleep(15000);ck(Hub.sirenOn(),"still beeping after 35 seconds");
   ck(lg("Project alarm finished",40000),"alarm ends after a minute");ck(!Hub.sirenOn(),"quiet again");
   ck(hear("TJ, Vercel project shop is paused.",60000),"the problem is spoken after the beeps");
-  World.ui(()->Cloud.check(World.app,null));World.vsleep(8000);ck(logCount("Project alarm beeping")==1,"same problem does not alarm again");
+  World.ui(()->Cloud.check(World.app,null));World.vsleep(8000);ck(logCount("Project alarm beeping on")==1,"same problem does not alarm again");
   rdep="{\"data\":{\"deployments\":{\"edges\":[{\"node\":{\"id\":\"x2\",\"status\":\"FAILED\"}}]}}}";World.ui(()->Cloud.check(World.app,null));
-  ck(World.until(20000,()->logCount("Project alarm beeping")==2),"a new failure alarms");World.vsleep(3000);World.mode=1;
+  ck(World.until(20000,()->logCount("Project alarm beeping on")==2),"a new failure alarms");World.vsleep(3000);World.mode=1;
   ck(lg("Project alarm stopped for a phone call",5000),"a real phone call stops the alarm");World.mode=0;
   World.ui(()->Cloud.heard(World.app,"Vercel","Your payment failed. Update your card."));ck(lg("Project alert: Vercel sent an email about a payment",5000),"payment email noticed");
   World.ui(()->Cloud.heard(World.app,"Pakistan Railways","Payment received for your ticket"));World.vsleep(1000);ck(!alog().contains("Railway sent an email"),"train tickets are not Railway bills");
