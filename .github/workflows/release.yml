@@ -52,13 +52,14 @@ jobs:
           grep -qi "SHA-256 digest: $CERT" cert.txt || { echo "APK is not signed with the Wrist AI key"; exit 1; }
 
       - name: Rule tests
+        timeout-minutes: 15
         run: |
           curl -sSfLo json.jar https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
           A=/usr/lib/android-sdk/platforms/android-23/android.jar
           mkdir -p out/test
           javac -nowarn -encoding UTF-8 -cp "out/cls:json.jar:$A" -d out/test test/B.java test/T.java test/Extra.java
-          java -cp "out/test:out/cls:json.jar:$A" com.alphabyte.wristai.B
-          java -cp "out/test:out/cls:json.jar:$A" com.alphabyte.wristai.T | tee t.txt
+          timeout 600 java -cp "out/test:out/cls:json.jar:$A" com.alphabyte.wristai.B
+          set -o pipefail; timeout 600 java -cp "out/test:out/cls:json.jar:$A" com.alphabyte.wristai.T | tee t.txt
           grep -q "ALL PASS" t.txt
 
       - name: Keep the APK

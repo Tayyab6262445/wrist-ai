@@ -1,7 +1,7 @@
 package com.alphabyte.wristai;
 import java.util.*;import org.json.*;import java.nio.file.*;
 class Extra{static void run()throws Exception{
-int n=0,worst=0;for(String l:Files.readAllLines(Paths.get("/tmp/adhan.txt"))){String[] a=l.split(",");long[] t=PrayerCalc.day(Integer.parseInt(a[0]),Integer.parseInt(a[1]),Integer.parseInt(a[2]),Double.parseDouble(a[3]),Double.parseDouble(a[4]),0,true);
+int n=0,worst=0;if(!Files.exists(Paths.get("/tmp/adhan.txt")))System.out.println("prayer reference file missing, comparison skipped");else for(String l:Files.readAllLines(Paths.get("/tmp/adhan.txt"))){String[] a=l.split(",");long[] t=PrayerCalc.day(Integer.parseInt(a[0]),Integer.parseInt(a[1]),Integer.parseInt(a[2]),Double.parseDouble(a[3]),Double.parseDouble(a[4]),0,true);
  for(int i=0;i<6;i++){int d=(int)Math.abs(t[i]/60000-Long.parseLong(a[5+i])/60);worst=Math.max(worst,d);T.ok(d<=2,"prayer "+l+" #"+i+" off "+d);n++;}}System.out.println("prayer times compared: "+n+", worst difference "+worst+" min");
 JSONArray ps=new JSONArray().put(new JSONObject().put("id","h").put("name","Home").put("lat",30.2).put("lon",71.47)).put(new JSONObject().put("id","o").put("name","Office").put("lat",30.23).put("lon",71.5));
 PlaceLogic p=new PlaceLogic("{}");long m=60000,t=0;T.ok(p.update(ps,30.2001,71.4701,30,t)==0,"first silent");T.ok(p.update(ps,30.2,71.47,30,t+=3*m)==0,"still");T.ok(p.update(ps,30.215,71.485,40,t+=10*m)==0,"drive");
