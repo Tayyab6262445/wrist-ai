@@ -24,6 +24,7 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     super.onCreate(null);Hub.yield();Guard.alive(this);
     int mode=((AudioManager)getSystemService(AUDIO_SERVICE)).getMode();
     if(mode==AudioManager.MODE_IN_CALL||mode==AudioManager.MODE_RINGTONE){skipped=true;log("On a phone call, not starting");Toast.makeText(this,"Finish your call first",Toast.LENGTH_LONG).show();history=new ArrayList<String[]>();finish();return;}
+    if(Hub.sirenOn()){skipped=true;log("Project alarm beeping, not starting");history=new ArrayList<String[]>();finish();return;}
     active=true;open=this;
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON|WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     if(Build.VERSION.SDK_INT>=27)try{Activity.class.getMethod("setShowWhenLocked",boolean.class).invoke(this,true);Activity.class.getMethod("setTurnScreenOn",boolean.class).invoke(this,true);}catch(Exception e){}
