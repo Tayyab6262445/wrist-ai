@@ -61,7 +61,7 @@ class T2{
   ck(!(byDesc(a,"Home city, for weather") instanceof EditText)||byDesc(a,"Show Home city, for weather")==null,"ordinary fields have no eye");a.finish();}
  static void t76_dashboard(){fill();Activity a=home(0);
   for(String s:new String[]{"Today","Next prayer","Weather","Steps","Tasks","Next event","Phone battery","Air quality","You are at","Talk","Briefing","Add task","Save place"})ck(shows(a,s),"dashboard shows "+s);
-  ck(shows(a,", TJ"),"greets TJ");ck(!shows(a,"boss"),"never says boss");ck(shows(a,"Rs 500")||shows(a,"Rs "),"money on the dashboard");
+  ck(shows(a,", TJ"),"greets TJ");ck(!shows(a,"boss"),"never says boss");ck(!shows(a,"Rs ")&&!shows(a,"Spent"),"no expenses on the dashboard");
   View t=null;for(View v:views(a))if(v.desc!=null&&v.desc.toString().startsWith("Tasks: "))t=v;ck(t!=null,"tasks tile");if(t!=null){final View z=t;World.ui(()->z.click());World.vsleep(500);ck(shows(a,"Add a task"),"tasks tile opens Plan");}
   World.ui(()->a.finish());}
  static void t75_session_in_background(){
