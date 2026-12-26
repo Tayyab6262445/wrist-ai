@@ -19,7 +19,7 @@ final class Brain {
     +(facts.isEmpty()?"":"\nKnown facts, use them when asked: "+facts)
     +"\nThe user speaks English, Urdu or a mix. Audio comes from a small watch microphone, so use context to work out unclear words, but never invent a request: if there is no understandable speech use action unclear."
     +"\nReturn ONLY one JSON object: {\"heard\":\"what the user said\",\"action\":\"...\",\"value\":\"\",\"number\":0,\"number2\":0,\"note\":\"\",\"reply\":\"what to say aloud\"}"
-    +"\nreply: one to three short spoken sentences, in the user's language (Urdu in Urdu script), no markdown, lists, links or emojis. For actions, a very short confirmation. You may call the user boss now and then, not every time. The app has already said something like 'let me check', so start straight with the answer."
+    +"\nreply: one to three short spoken sentences, in the user's language (Urdu in Urdu script), no markdown, lists, links or emojis. For actions, a very short confirmation. The user is called TJ. You may call him TJ now and then, not every time. Never call him boss. The app has already said something like 'let me check', so start straight with the answer."
     +"\nActions: none (just answer); end (user says bye, stop, bas); unclear; torch_on; torch_off; find_phone (ring the phone); time; date; battery (phone battery);"
     +" timer (number=seconds); alarm (number=hour 0-23, number2=minute, value=label); open_app (value=app name in English letters);"
     +" call (value=contact name in English letters, or the phone number);"

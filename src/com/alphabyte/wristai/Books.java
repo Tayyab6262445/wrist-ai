@@ -27,10 +27,10 @@ final class Books {
   static String report(JSONArray a,String period,long now,boolean ur){
     if(!period.equals("today")&&!period.equals("week"))period="month";final Map<String,Double> by=new HashMap<String,Double>();double s=sum(a,since(period,now),by);
     String when=ur?period.equals("today")?"آج":period.equals("week")?"پچھلے سات دن میں":"اس مہینے":period.equals("today")?"today":period.equals("week")?"in the last seven days":"this month";
-    if(s==0)return ur?"باس، "+when+" کوئی خرچہ نہیں لکھا۔":"No expenses noted "+when+", boss.";
+    if(s==0)return ur?"ٹی جے، "+when+" کوئی خرچہ نہیں لکھا۔":"No expenses noted "+when+", TJ.";
     List<String> k=new ArrayList<String>(by.keySet());Collections.sort(k,new Comparator<String>(){public int compare(String x,String y){return Double.compare(by.get(y),by.get(x));}});
     StringBuilder t=new StringBuilder();for(int i=0;i<Math.min(3,k.size());i++)t.append(i==0?"":ur?"، ":", ").append(k.get(i)).append(' ').append(Math.round(by.get(k.get(i))));
-    return ur?"باس، "+when+" کل "+Math.round(s)+" روپے خرچ ہوئے۔ "+(k.size()>1?"سب سے زیادہ: ":"")+t+"۔":"Boss, you spent "+Math.round(s)+" rupees "+when+". "+(k.size()>1?"Mostly: ":"")+t+".";
+    return ur?"ٹی جے، "+when+" کل "+Math.round(s)+" روپے خرچ ہوئے۔ "+(k.size()>1?"سب سے زیادہ: ":"")+t+"۔":"TJ, you spent "+Math.round(s)+" rupees "+when+". "+(k.size()>1?"Mostly: ":"")+t+".";
   }
   /** True once per dry spell: rain likely soon, daytime, not mentioned in the last six hours. */
   static boolean rain(double chance,int hour,long now,long last){return chance>=60&&hour>=7&&hour<23&&now-last>6*3600000L;}

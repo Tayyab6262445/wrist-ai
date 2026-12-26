@@ -12,12 +12,12 @@ final class Store {
   static boolean direct(Context c){return p(c).getBoolean("direct",true)&&Brain.gemini(base(c));}
   static boolean fast(Context c){return p(c).getBoolean("fast",true);}
   static boolean butler(Context c){return p(c).getBoolean("butler",false);}
-  static String greet(Context c){return p(c).getString("greet",butler(c)?"At your service, boss.":"I'm listening, boss.");}
+  static String greet(Context c){return p(c).getString("greet",butler(c)?"At your service, TJ.":"I'm listening, TJ.").replaceAll("\\b[Bb]oss\\b","TJ");}
   static final int[] PAUSE={1000,1500,3000};static int pause(Context c){return PAUSE[Math.max(0,Math.min(2,p(c).getInt("pause",1)))];}
-  static String next(Context c){return butler(c)?"What else, boss?":"Go ahead, boss.";}
-  static String live(Context c){return butler(c)?"Checking my sources, boss.":"Checking the latest for you, boss.";}
-  static String still(Context c){return butler(c)?"This one needs a moment longer, boss.":"Still working on it, boss.";}
-  static String[] fills(Context c){return butler(c)?new String[]{"Right away, boss.","One moment, boss.","Let me see to that.","Already on it.","As you wish, boss."}:new String[]{"Okay boss, let me check.","One second, boss.","Let me see, boss.","Hmm, let me look at that.","Got it, boss. One moment."};}
+  static String next(Context c){return butler(c)?"What else, TJ?":"Go ahead, TJ.";}
+  static String live(Context c){return butler(c)?"Checking my sources, TJ.":"Checking the latest for you, TJ.";}
+  static String still(Context c){return butler(c)?"This one needs a moment longer, TJ.":"Still working on it, TJ.";}
+  static String[] fills(Context c){return butler(c)?new String[]{"Right away, TJ.","One moment, TJ.","Let me see to that.","Already on it.","As you wish, TJ."}:new String[]{"Okay TJ, let me check.","One second, TJ.","Let me see, TJ.","Hmm, let me look at that.","Got it, TJ. One moment."};}
   static boolean secret(Context c){return p(c).getBoolean("private",false);}
   static boolean fill(Context c){return p(c).getBoolean("fill",true);}
   static boolean notify(Context c){return p(c).getBoolean("notify",true);}

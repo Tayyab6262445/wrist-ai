@@ -10,7 +10,7 @@ T.ok(p.update(ps,30.25,71.52,30,t+=9*m)==0,"new0");T.ok(p.update(ps,30.2503,71.5
 T.ok(p.update(ps,30.2,71.47,30,t+=20*m)==1,"home");T.ok(p.update(ps,30.25,71.52,2000,t+=20*m)==0,"bad gps");T.ok(p.s.getString("in").equals("h"),"stay in");
 for(int i=0;i<30;i++)T.ok(p.update(ps,30.3+i*.01,71.6,30,t+=3*m)==0,"driving never asks");
 T.ok(Lines.tempSpeak(18,14.9,3,12)&&!Lines.tempSpeak(18,15.4,3,12)&&!Lines.tempSpeak(18,10,3,2)&&!Lines.tempSpeak(Double.NaN,10,3,12),"temp speak");T.ok(Lines.tempRemember(Double.NaN,10,3,12)&&Lines.tempRemember(18,17,3,2)&&!Lines.tempRemember(18,17,3,12),"temp remember");
-T.ok(Lines.temp(3,-1,false).equals("Boss, the weather is changing. It went down from 3 to minus 1 degrees."),"temp text");T.ok(Brain.sky(30.15,71.52)[0]==12&&Double.isNaN(Brain.sky(30,71)[2]),"sky");
+T.ok(Lines.temp(3,-1,false).equals("TJ, the weather is changing. It went down from 3 to minus 1 degrees."),"temp text");T.ok(Brain.sky(30.15,71.52)[0]==12&&Double.isNaN(Brain.sky(30,71)[2]),"sky");
 {long H=3600000L,d0=Books.at(System.currentTimeMillis(),0,0);String td=Books.ymd(d0),tm=Books.ymd(Books.at(d0,1,12));JSONArray a=new JSONArray();
 int i1=Books.addTask(a,"Bill",td,d0+8*H),i2=Books.addTask(a,"Bank",tm,d0+8*H);T.ok(i1==1&&i2==2,"ids");
 T.ok(Books.next(a,d0+8*H,2)==d0+9*H,"first at 9");T.ok(Books.dueNow(a,d0+8*H,2).isEmpty(),"not at 8");T.ok(Books.dueNow(a,d0+9*H,2).size()==1,"at 9");
@@ -19,12 +19,12 @@ a.getJSONObject(0).put("said",d0+21*H);T.ok(Books.next(a,d0+21*H,2)==Books.at(d0
 T.ok(Books.done(a,1,td,true)==1&&Books.dueNow(a,d0+11*H,2).isEmpty(),"done stops");T.ok(Books.done(a,-1,tm,true)==1&&Books.next(a,d0+9*H,2)==0,"all done");
 JSONArray b=new JSONArray();Books.addTask(b,"x",td,d0+15*H+600000);T.ok(Books.next(b,d0+15*H+600001,2)==d0+17*H+600000,"added midday waits 2h");T.ok(Books.late(b,tm).size()==1,"late");T.ok(!Books.goodDate("2026-02-31")&&Books.goodDate("2026-12-27"),"date");
 JSONArray e=new JSONArray();long nw=System.currentTimeMillis();e.put(new JSONObject().put("t",nw).put("amt",500).put("what","Petrol")).put(new JSONObject().put("t",nw).put("amt",300).put("what","petrol")).put(new JSONObject().put("t",nw).put("amt",100).put("what","chai")).put(new JSONObject().put("t",nw-90*24*H).put("amt",9999).put("what","old"));
-T.ok(Books.report(e,"month",nw,false).equals("Boss, you spent 900 rupees this month. Mostly: petrol 800, chai 100."),Books.report(e,"month",nw,false));
+T.ok(Books.report(e,"month",nw,false).equals("TJ, you spent 900 rupees this month. Mostly: petrol 800, chai 100."),Books.report(e,"month",nw,false));
 T.ok(Books.battery(20,false,0)==20&&Books.battery(18,false,20)==0&&Books.battery(9,false,20)==10&&Books.battery(8,false,10)==0&&Books.battery(5,true,0)==0,"battery");T.ok(Books.rain(70,12,nw,0)&&!Books.rain(70,2,nw,0)&&!Books.rain(70,12,nw,nw-H)&&!Books.rain(40,12,nw,0),"rain");
 System.out.println(Lines.briefing(8,new double[]{12,0,21,8,60},Arrays.asList("3:00 PM Client call"),"Bill, Bank",1,false));}
 {String key="abc123",host=System.getenv("PC_HOST");if(host!=null){JSONObject r=Pc.send(host,System.getenv("PC_KEY"),new JSONObject().put("do","run").put("text","list the files here; $(touch /tmp/pwned)"));String id=r.getString("id");for(int i=0;i<60;i++){r=Pc.send(host,System.getenv("PC_KEY"),new JSONObject().put("do","status").put("id",id));if(r.getString("state").equals("done"))break;Thread.sleep(500);}
 System.out.println("ultron: "+r.getBoolean("ok")+" | "+r.getString("text").replace("\n"," ").substring(0,Math.min(90,r.getString("text").length())));T.ok(r.getString("state").equals("done"),"pc job");try{Pc.send(host,"wrong",new JSONObject().put("do","ping"));T.ok(false,"bad key accepted");}catch(java.io.IOException z){T.ok(z.getMessage().contains("refused the key"),"key msg");}T.ok(!new java.io.File("/tmp/pwned").exists(),"shell safe");}}
 T.ok(Lines.kind("com.whatsapp","call").equals("calls")&&Lines.kind("com.whatsapp","msg").equals("whatsapp")&&Lines.kind("com.spotify.music","transport").equals(""),"kind");
-T.ok(Lines.clean("Family 🎉 (3 messages)").equals("Family"),"clean "+Lines.clean("Family 🎉 (3 messages)"));T.ok(Lines.call("+92 300 1234567","Phone",false).contains("unknown"),"num");T.ok(Lines.call("Ali","WhatsApp",true).equals("باس، Ali کی واٹس ایپ کال آ رہی ہے۔"),"call ur");
+T.ok(Lines.clean("Family 🎉 (3 messages)").equals("Family"),"clean "+Lines.clean("Family 🎉 (3 messages)"));T.ok(Lines.call("+92 300 1234567","Phone",false).contains("unknown"),"num");T.ok(Lines.call("Ali","WhatsApp",true).equals("ٹی جے، Ali کی واٹس ایپ کال آ رہی ہے۔"),"call ur");
 T.ok(Brain.parse("{\"action\":\"place_save\",\"value\":\"Office\",\"note\":\"file le jao\"}","x").note.equals("file le jao"),"note");
 }}

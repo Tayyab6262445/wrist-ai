@@ -20,8 +20,8 @@ public class Sim{
  static void turn(String json){ai.add(json);World.turns.add("talk");}
  static String j(String a,Object... kv){try{JSONObject o=new JSONObject().put("heard","something").put("action",a).put("reply","ok "+a);for(int i=0;i<kv.length;i+=2)o.put((String)kv[i],kv[i+1]);return o.toString();}catch(JSONException e){throw new RuntimeException(e);}}
  static void tap(){World.launch(VoiceActivity.class,new Intent("android.intent.action.VOICE_COMMAND"));}
- static final String BYE=j("end","reply","Bye boss");
- static void talk(String... js){for(String s:js)turn(s);tap();ck(hear("Bye boss",120000),"session reached goodbye");clean();}
+ static final String BYE=j("end","reply","Bye TJ");
+ static void talk(String... js){for(String s:js)turn(s);tap();ck(hear("Bye TJ",120000),"session reached goodbye");clean();}
  static void clean(){ck(World.until(9000,()->World.acts.isEmpty()),"activity closed");World.vsleep(900);ck(World.mode==0,"phone left call mode, mode="+World.mode);ck(World.comm==null,"watch channel released");ck(!World.sco,"SCO closed");ck(!VoiceActivity.active,"not marked active");ck(!World.vr,"voice request ended");ck(World.playing.isEmpty(),"no sound left");ck(World.until(9000,()->World.ducks==0),"music volume handed back");nb();}
  static void nb(){if(World.bad.size()>mark){fails++;System.out.println("   FAIL problems: "+World.bad.subList(mark,World.bad.size()));mark=World.bad.size();}}
  static void hub(){World.ui(()->Hub.start(World.app));ck(World.until(5000,()->World.service!=null&&World.fgs==1),"background service up");World.vsleep(600);}

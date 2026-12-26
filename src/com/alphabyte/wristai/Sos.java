@@ -18,7 +18,7 @@ final class Sos {
   private static void text(final Context c,String msg){
     final List<String> ns=numbers(c);final int[] left={ns.size()},ok={0};final String act="com.alphabyte.wristai.SMS"+System.nanoTime();
     c.registerReceiver(new BroadcastReceiver(){public void onReceive(Context x,Intent i){if(getResultCode()==Activity.RESULT_OK)ok[0]++;if(--left[0]>0)return;c.unregisterReceiver(this);boolean u=Store.urdu(c);
-      Store.log(c,"Emergency SMS sent to "+ok[0]+" of "+ns.size());String s=ok[0]==0?(u?"باس، ایس ایم ایس نہیں جا سکا۔ براہ راست کال کریں۔":"Boss, the text could not be sent. Please call directly."):u?"باس، "+ok[0]+" لوگوں کو آپ کی لوکیشن بھیج دی ہے۔":"Boss, your location went to "+ok[0]+(ok[0]==1?" person.":" people.");
+      Store.log(c,"Emergency SMS sent to "+ok[0]+" of "+ns.size());String s=ok[0]==0?(u?"ٹی جے، ایس ایم ایس نہیں جا سکا۔ براہ راست کال کریں۔":"TJ, the text could not be sent. Please call directly."):u?"ٹی جے، "+ok[0]+" لوگوں کو آپ کی لوکیشن بھیج دی ہے۔":"TJ, your location went to "+ok[0]+(ok[0]==1?" person.":" people.");
       Hub.note(c,"answers",58,s,null);Hub.say(c,s,Hub.TEST);}},new IntentFilter(act));
     int k=0;for(String n:ns)try{SmsManager s=SmsManager.getDefault();s.sendTextMessage(n,null,msg,PendingIntent.getBroadcast(c,2000+k++,new Intent(act).setPackage(c.getPackageName()),PendingIntent.FLAG_ONE_SHOT|PendingIntent.FLAG_IMMUTABLE),null);}
       catch(RuntimeException e){Store.log(c,"SMS failed: "+e.getClass().getSimpleName());c.sendBroadcast(new Intent(act).setPackage(c.getPackageName()));}

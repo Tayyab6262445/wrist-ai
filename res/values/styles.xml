@@ -1,12 +1,16 @@
 <resources>
-<color name="bg">#130A13</color><color name="nav">#1B101B</color><color name="pink">#FF4FA3</color><color name="card">#1F1320</color><color name="soft">#BFA9BA</color>
-<style name="App" parent="@android:style/Theme.Material.NoActionBar">
-<item name="android:colorAccent">@color/pink</item><item name="android:colorPrimary">@color/pink</item><item name="android:colorPrimaryDark">@color/bg</item>
-<item name="android:colorControlActivated">@color/pink</item><item name="android:colorControlNormal">@color/soft</item>
-<item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/nav</item>
+<!-- Owner's palette: background FFF7F8, soft pink FCE8ED, primary pink D98FA3, buttons B96880, text 47343B, cards FFFFFF. -->
+<color name="bg">#FFF7F8</color><color name="blush">#FCE8ED</color><color name="rose">#D98FA3</color><color name="button">#B96880</color><color name="ink">#47343B</color><color name="soft">#8A7380</color><color name="card">#FFFFFF</color>
+<style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+<item name="android:colorAccent">@color/button</item><item name="android:colorPrimary">@color/button</item><item name="android:colorPrimaryDark">@color/bg</item>
+<item name="android:colorControlActivated">@color/button</item><item name="android:colorControlNormal">@color/soft</item><item name="android:colorControlHighlight">#26B96880</item>
+<item name="android:textColorPrimary">@color/ink</item><item name="android:textColorSecondary">@color/soft</item>
+<item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bg</item><item name="android:navigationBarColor">@color/card</item>
+<item name="android:windowLightStatusBar">true</item>
 <item name="android:alertDialogTheme">@style/Dlg</item><item name="android:datePickerDialogTheme">@style/Dlg</item><item name="android:timePickerDialogTheme">@style/Dlg</item></style>
-<style name="Dlg" parent="@android:style/Theme.Material.Dialog.Alert">
-<item name="android:colorAccent">@color/pink</item><item name="android:colorPrimary">@color/pink</item><item name="android:colorBackground">@color/card</item><item name="android:colorControlActivated">@color/pink</item></style>
+<style name="Dlg" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+<item name="android:colorAccent">@color/button</item><item name="android:colorPrimary">@color/button</item><item name="android:colorBackground">@color/card</item>
+<item name="android:colorControlActivated">@color/button</item><item name="android:textColorPrimary">@color/ink</item></style>
 <!-- The voice session: see-through, so nothing shows on the phone unless the owner turns the screen on in the Voice tab. -->
 <style name="Ghost" parent="App">
 <item name="android:windowIsTranslucent">true</item><item name="android:windowBackground">@android:color/transparent</item>

@@ -27,9 +27,9 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     active=true;open=this;
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED|WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON|WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     if(Build.VERSION.SDK_INT>=27)try{Activity.class.getMethod("setShowWhenLocked",boolean.class).invoke(this,true);Activity.class.getMethod("setTurnScreenOn",boolean.class).invoke(this,true);}catch(Exception e){}
-    FrameLayout f=new FrameLayout(this);ImageView bg=new ImageView(this);bg.setImageResource(R.drawable.hole);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.35f);f.addView(bg,-1,-1);
+    FrameLayout f=new FrameLayout(this);ImageView bg=new ImageView(this);bg.setImageResource(R.drawable.hole);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.35f);
     LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);int d=(int)(22*getResources().getDisplayMetrics().density);l.setPadding(d,d*2,d,d);
-    status=text(24,HomeActivity.PINK);status.setGravity(Gravity.CENTER);said=text(16,HomeActivity.SOFT);reply=text(20,0xFFFFFFFF);orb=new OrbView(this);
+    status=text(24,HomeActivity.PINK);status.setGravity(Gravity.CENTER);said=text(16,HomeActivity.SOFT);reply=text(20,HomeActivity.INK);orb=new OrbView(this);
     l.addView(status);l.addView(orb,new LinearLayout.LayoutParams(-1,0,1));ScrollView sv=new ScrollView(this);LinearLayout in=new LinearLayout(this);in.setOrientation(LinearLayout.VERTICAL);in.addView(said);in.addView(reply);sv.addView(in);l.addView(sv,new LinearLayout.LayoutParams(-1,0,1));
     Button x=new Button(this);x.setText("Close");x.setAllCaps(false);x.setOnClickListener(new View.OnClickListener(){public void onClick(View v){finish();}});l.addView(x);
     f.addView(l,-1,-1);f.setBackgroundColor(HomeActivity.BG);setContentView(f);
@@ -44,12 +44,12 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     link.open(4500,new Link.Ready(){public void ready(boolean w){viaWatch=w;listen();}});
   }
   @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);Guard.alive(this);log("Tapped again");
-    if(sos){sos=false;h.removeCallbacks(fireSos);talking=false;if(player!=null){player.release();player=null;}tts.stop();log("Emergency cancelled");say("Okay boss, cancelled. Nothing was sent.",true);return;}
+    if(sos){sos=false;h.removeCallbacks(fireSos);talking=false;if(player!=null){player.release();player=null;}tts.stop();log("Emergency cancelled");say("Okay TJ, cancelled. Nothing was sent.",true);return;}
     // Keep the open channel. Restarting it on every tap made the watch and phone fight each other.
     link.ack();if(talking)hush();}
   private void hush(){talking=false;stopFill();afterFill=null;tts.stop();if(player!=null){player.release();player=null;}listen();}
   private final Runnable tick=new Runnable(){public void run(){if(dead||!busy||talking)return;if(filler==null)link.tone(520,60,.07);h.postDelayed(this,1800);}};
-  private TextView text(int sp,int col){TextView t=new TextView(this);t.setTextSize(sp);t.setTextColor(col);t.setPadding(0,8,0,8);t.setShadowLayer(8,0,0,Color.BLACK);return t;}
+  private TextView text(int sp,int col){TextView t=new TextView(this);t.setTextSize(sp);t.setTextColor(col);t.setPadding(0,8,0,8);return t;}
   private void log(String s){Store.log(this,s);}
   private String now(){return new SimpleDateFormat("EEEE d MMMM yyyy h:mm a zzz",Locale.ENGLISH).format(new Date());}
   private boolean online(){NetworkInfo n=((ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo();return n!=null&&n.isConnected();}
@@ -214,8 +214,8 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     else if(a.equals("place_note")){boolean ok=false;try{org.json.JSONArray l=Store.places(this);for(int i=0;i<l.length();i++)if(l.getJSONObject(i).optString("name").equalsIgnoreCase(r.value)){l.getJSONObject(i).put("note",r.note);ok=true;}Store.places(this,l);}catch(org.json.JSONException e){}say(ok?or(r.reply,"Okay, I'll remind you there."):"I don't know a place called "+r.value+" yet.",false);}
     else if(a.equals("announce_on")||a.equals("announce_off")){boolean on=a.endsWith("on");announce(on);say(or(r.reply,on?"I'll speak your alerts.":"Okay, I'll stay quiet."),false);}
     else if(a.equals("task_add")){if(r.value.isEmpty())say("What is the task?",false);else try{String d=Books.goodDate(r.note)?r.note:Day.today();org.json.JSONArray l=Day.tasks(this);Books.addTask(l,r.value,d,System.currentTimeMillis());Day.tasks(this,l);say(or(r.reply,"Added. I'll remind you until it's done."),false);}catch(org.json.JSONException e){say("I couldn't save that task.",false);}}
-    else if(a.equals("task_done")){try{org.json.JSONArray l=Day.tasks(this);int n=Books.done(l,r.number,Day.today(),true);Day.tasks(this,l);say(n==0?"I couldn't find that task in your list.":or(r.reply,"Marked as done, well done boss."),false);}catch(org.json.JSONException e){say("I couldn't update your tasks.",false);}}
-    else if(a.equals("task_list")){List<org.json.JSONObject> l=Books.open(Day.tasks(this),Day.today());say(l.isEmpty()?"Nothing left for today, boss.":"Left for today: "+Books.names(l)+".",false);}
+    else if(a.equals("task_done")){try{org.json.JSONArray l=Day.tasks(this);int n=Books.done(l,r.number,Day.today(),true);Day.tasks(this,l);say(n==0?"I couldn't find that task in your list.":or(r.reply,"Marked as done, well done TJ."),false);}catch(org.json.JSONException e){say("I couldn't update your tasks.",false);}}
+    else if(a.equals("task_list")){List<org.json.JSONObject> l=Books.open(Day.tasks(this),Day.today());say(l.isEmpty()?"Nothing left for today, TJ.":"Left for today: "+Books.names(l)+".",false);}
     else if(a.equals("expense_add")){if(r.number<=0)say("How much was it?",false);else try{org.json.JSONArray l=Day.money(this);l.put(new org.json.JSONObject().put("t",System.currentTimeMillis()).put("amt",r.number).put("what",r.value));p.edit().putString("money",l.toString()).commit();say("Noted, "+r.number+" rupees"+(r.value.isEmpty()?"":" for "+r.value)+".",false);}catch(org.json.JSONException e){say("I couldn't save that.",false);}}
     else if(a.equals("expense_undo")){org.json.JSONArray l=Day.money(this);if(l.length()==0)say("There is nothing to undo.",false);else{org.json.JSONObject x=l.optJSONObject(l.length()-1);l.remove(l.length()-1);p.edit().putString("money",l.toString()).commit();say("Removed "+Math.round(x.optDouble("amt"))+" for "+or(x.optString("what"),"that")+".",false);}}
     else if(a.equals("expense_report"))say(Books.report(Day.money(this),r.value,System.currentTimeMillis(),Speech.urdu(r.reply)||Speech.urdu(r.heard)),false);
@@ -248,7 +248,7 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     new Thread(){public void run(){
       final String[] t=new String[s.size()];for(int i=0;i<t.length;i++){Brain.Reply r=s.get(i);if(r.action.equals("briefing"))t[i]=Day.briefing(VoiceActivity.this);else if(r.action.equals("diagnostics"))t[i]=Diag.run(VoiceActivity.this);
         else if(r.action.equals("weather"))try{SharedPreferences q=Store.p(VoiceActivity.this);t[i]=q.contains("lat")?"It's "+Math.round(Brain.sky(q.getFloat("lat",0),q.getFloat("lon",0))[0])+" degrees outside.":"I don't know where you are for the weather.";}catch(Exception e){t[i]="I couldn't get the weather.";}}
-      h.post(new Runnable(){public void run(){if(dead)return;final List<Intent> later=new ArrayList<Intent>();int key=-1;StringBuilder o=new StringBuilder(p.optString("name")+" protocol, boss.");
+      h.post(new Runnable(){public void run(){if(dead)return;final List<Intent> later=new ArrayList<Intent>();int key=-1;StringBuilder o=new StringBuilder(p.optString("name")+" protocol, TJ.");
         for(int i=0;i<t.length;i++){Brain.Reply r=s.get(i);String x;if(r.action.startsWith("media_")){key=mediaKey(r.action);continue;}try{x=t[i]!=null?t[i]:quietly(r,later);}catch(RuntimeException e){log("Step "+r.action+": "+e.getClass().getSimpleName());x="I couldn't do the "+r.action.replace('_',' ')+" step.";}if(!x.isEmpty())o.append(' ').append(x);}
         final int k=key;if(later.isEmpty()&&k<0){say(o.toString(),true);return;}onEnd=new Runnable(){public void run(){leave(later,k,p.optString("name")+" protocol is running.");}};say(o.toString(),true);}});
     }}.start();
@@ -288,7 +288,7 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
   private void message(final String who,final String text){
     if(who.isEmpty()||text.isEmpty()){say(who.isEmpty()?"Who should I send it to?":"What should the message say?",false);return;}
     final String m=Ears.match(who);
-    if(m!=null){ask("To "+m+": "+text+". Should I send it?","Okay, not sent.",new Runnable(){public void run(){boolean ok=Ears.reply(VoiceActivity.this,who,text);log("Message "+(ok?"handed to the app":"failed"));say(ok?"Sent, boss.":"That chat is no longer open for replies. Try after they write again.",false);}});return;}
+    if(m!=null){ask("To "+m+": "+text+". Should I send it?","Okay, not sent.",new Runnable(){public void run(){boolean ok=Ears.reply(VoiceActivity.this,who,text);log("Message "+(ok?"handed to the app":"failed"));say(ok?"Sent, TJ.":"That chat is no longer open for replies. Try after they write again.",false);}});return;}
     final String[] c=contact(who);if(c==null){say("I couldn't find "+who+" in your chats or contacts.",false);return;}
     String n=null;for(String r:new String[]{((android.telephony.TelephonyManager)getSystemService(TELEPHONY_SERVICE)).getNetworkCountryIso(),"pk"})if(n==null&&r!=null&&!r.isEmpty())n=android.telephony.PhoneNumberUtils.formatNumberToE164(c[1],r.toUpperCase(Locale.ROOT));
     if(n==null){say("I can't use that contact's number for WhatsApp.",false);return;}final Uri u=Uri.parse("https://wa.me/"+n.substring(1)+"?text="+Uri.encode(text));

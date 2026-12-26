@@ -14,4 +14,6 @@ public static void main(String[] a){
  ok(Speech.same("en-us-x-iol-local","en-us-x-iol-network"),"phone and online copy are one voice");
  ok(!Speech.same("en-us-x-iol-local","en-us-x-iom-local"),"two voices differ");ok(!Speech.same("en-us-1","en-us-2"),"unknown names differ");ok(Speech.same("en-us-1","en-us-1"),"same name");
  ok(Speech.accent(Locale.US).equals("American")&&Speech.accent(Locale.UK).equals("British")&&Speech.accent(new Locale("en","IN")).equals("Indian")&&Speech.accent(new Locale("ur","PK")).equals("Pakistani"),"accents");
+ for(String s:new String[]{Lines.rain(false),Lines.battery(15,false),Lines.event("Meeting",10,false)})ok(!s.toLowerCase(Locale.ROOT).contains("boss"),"no boss: "+s);
+ ok(Lines.rain(false).startsWith("TJ"),"called TJ: "+Lines.rain(false));ok(Lines.rain(true).contains("ٹی جے")&&!Lines.rain(true).contains("باس"),"called TJ in Urdu: "+Lines.rain(true));
  System.out.println(n+" voice checks, "+f+" failed");System.exit(f==0?0:1);}}
