@@ -1,0 +1,1 @@
+package android.telephony;public class PhoneNumberUtils{public static String formatNumberToE164(String n,String c){n=n.replaceAll("[^+0-9]","");return n.startsWith("+")?n:n.startsWith("0")?"+92"+n.substring(1):null;}}

@@ -1,0 +1,1 @@
+package android.health.connect.datatypes;public class StepsRecord extends IntervalRecord{public static final AggregationType<Long> STEPS_COUNT_TOTAL=new AggregationType<Long>();public long n;public StepsRecord(long a,long b,long n){this.a=a;this.b=b;this.n=n;}public long getCount(){return n;}}

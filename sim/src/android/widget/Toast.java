@@ -1,0 +1,1 @@
+package android.widget;public class Toast{String s;public static Toast makeText(android.content.Context c,CharSequence t,int d){Toast x=new Toast();x.s=String.valueOf(t);if(t==null)sim.World.bad.add("toast with null text");return x;}public void show(){sim.World.toasts.add(s);sim.World.ev("TOAST "+s);}}

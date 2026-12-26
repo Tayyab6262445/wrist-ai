@@ -1,0 +1,1 @@
+package android.media;public class ToneGenerator{public static final int TONE_PROP_BEEP=24;public ToneGenerator(int s,int v){}public boolean startTone(int t,int ms){if(ms>100)sim.World.beep("phone");return true;}public void release(){}}

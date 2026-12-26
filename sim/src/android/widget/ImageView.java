@@ -1,0 +1,1 @@
+package android.widget;import android.content.Context;import android.view.*;import android.text.*;public class ImageView extends View{public int res,tint;public enum ScaleType{CENTER_CROP}public ImageView(Context c){super(c);}public void setImageResource(int r){res=r;}public void setScaleType(ScaleType s){}public final void setColorFilter(int c){tint=c;}}

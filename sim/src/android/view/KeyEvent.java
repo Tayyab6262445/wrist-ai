@@ -1,0 +1,1 @@
+package android.view;public class KeyEvent{public static final int ACTION_DOWN=0,ACTION_UP=1;public int a,c;public KeyEvent(int a,int c){this.a=a;this.c=c;}}

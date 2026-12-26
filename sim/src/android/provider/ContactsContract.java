@@ -1,0 +1,1 @@
+package android.provider;public class ContactsContract{public static class CommonDataKinds{public static class Phone{public static final android.net.Uri CONTENT_FILTER_URI=android.net.Uri.parse("content://phones/filter");}}}

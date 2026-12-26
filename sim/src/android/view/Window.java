@@ -1,0 +1,1 @@
+package android.view;public abstract class Window{public Window(android.content.Context c){}public void addFlags(int f){}}

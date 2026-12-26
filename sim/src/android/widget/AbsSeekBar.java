@@ -1,0 +1,1 @@
+package android.widget;import android.content.Context;import android.view.*;import android.text.*;public abstract class AbsSeekBar extends ProgressBar{public AbsSeekBar(Context c){super(c);}}

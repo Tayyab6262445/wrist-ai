@@ -1,0 +1,1 @@
+package android.app;public class AlarmManager{public static final int RTC_WAKEUP=0;public void setExactAndAllowWhileIdle(int t,long at,PendingIntent p){sim.World.alarms.put(p,at);}public void setAndAllowWhileIdle(int t,long at,PendingIntent p){sim.World.alarms.put(p,at);}public void cancel(PendingIntent p){sim.World.alarms.remove(p);}}

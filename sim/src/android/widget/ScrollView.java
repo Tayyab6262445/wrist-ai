@@ -1,0 +1,1 @@
+package android.widget;import android.content.Context;import android.view.*;import android.text.*;public class ScrollView extends FrameLayout{public ScrollView(Context c){super(c);}public void addView(View v){if(kids.size()>0)throw new IllegalStateException("ScrollView can host only one direct child");super.addView(v);}}

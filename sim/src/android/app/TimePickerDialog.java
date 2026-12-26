@@ -1,0 +1,1 @@
+package android.app;public class TimePickerDialog{public interface OnTimeSetListener{void onTimeSet(android.widget.TimePicker v,int h,int m);}OnTimeSetListener l;int h,m;public TimePickerDialog(android.content.Context c,OnTimeSetListener l,int h,int m,boolean b){this.l=l;this.h=h;this.m=m;}public void show(){l.onTimeSet(null,h,m);}}

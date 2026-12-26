@@ -1,0 +1,1 @@
+package android.health.connect.datatypes;import android.health.connect.datatypes.units.Percentage;public class OxygenSaturationRecord extends InstantRecord{double v;public OxygenSaturationRecord(long t,double v){a=t;this.v=v;}public Percentage getPercentage(){return new Percentage(v);}}

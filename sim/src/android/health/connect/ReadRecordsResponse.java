@@ -1,0 +1,1 @@
+package android.health.connect;import android.health.connect.datatypes.Record;import java.util.*;public class ReadRecordsResponse<T extends Record>{public List<T> l;public long n;public List<T> getRecords(){return l;}public long getNextPageToken(){return n;}}

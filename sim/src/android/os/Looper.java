@@ -1,0 +1,5 @@
+package android.os;import java.util.*;import java.util.concurrent.*;
+public class Looper{static class M implements Delayed{Runnable r;Handler h;long at,seq;public long getDelay(TimeUnit u){return u.convert((long)((at-sim.World.now())/sim.World.SPEED*1e6),TimeUnit.NANOSECONDS);}public int compareTo(Delayed d){M m=(M)d;return at!=m.at?Long.compare(at,m.at):Long.compare(seq,m.seq);}}
+ static final DelayQueue<M> q=new DelayQueue<M>();static final java.util.concurrent.atomic.AtomicLong n=new java.util.concurrent.atomic.AtomicLong();static final Looper L=new Looper();
+ public static final Thread T=new Thread("main"){public void run(){while(true)try{M m=q.take();long t=System.nanoTime();m.r.run();long d=(System.nanoTime()-t)/1000000;if(d>1500)sim.World.bad.add("main thread blocked "+d+" ms");}catch(Throwable e){sim.World.err("CRASH on main thread",e);}}};static{T.setDaemon(true);T.start();}
+ public static Looper getMainLooper(){return L;}public static Looper myLooper(){return L;}}

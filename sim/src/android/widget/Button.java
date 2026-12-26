@@ -1,0 +1,1 @@
+package android.widget;import android.content.Context;import android.view.*;import android.text.*;public class Button extends TextView{public Button(Context c){super(c);}}

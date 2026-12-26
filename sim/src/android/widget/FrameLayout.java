@@ -1,0 +1,1 @@
+package android.widget;import android.content.Context;import android.view.*;import android.text.*;public class FrameLayout extends ViewGroup{public FrameLayout(Context c){super(c);}}

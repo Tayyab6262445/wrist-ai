@@ -1,0 +1,1 @@
+package android.net;public class ConnectivityManager{public NetworkInfo getActiveNetworkInfo(){return sim.World.online?new NetworkInfo():null;}}

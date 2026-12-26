@@ -1,0 +1,1 @@
+package android.os;public class Build{public static final String MODEL=new String("Pixel 8 Pro"),MANUFACTURER=new String("Google");public static class VERSION{public static final int SDK_INT=Integer.parseInt("37");public static final String RELEASE=new String("17");}}

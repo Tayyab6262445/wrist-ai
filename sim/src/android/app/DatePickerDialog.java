@@ -1,0 +1,1 @@
+package android.app;public class DatePickerDialog{public interface OnDateSetListener{void onDateSet(android.widget.DatePicker v,int y,int m,int d);}OnDateSetListener l;int y,m,d;public DatePickerDialog(android.content.Context c,OnDateSetListener l,int y,int m,int d){this.l=l;this.y=y;this.m=m;this.d=d;}public void show(){l.onDateSet(null,y,m,d);}}

@@ -1,0 +1,1 @@
+package android.app;public final class RemoteInput{String k;public RemoteInput(String k){this.k=k;}public String getResultKey(){return k;}public boolean getAllowFreeFormInput(){return true;}public static void addResultsToIntent(RemoteInput[] r,android.content.Intent i,android.os.Bundle b){i.x.m.putAll(b.m);}}

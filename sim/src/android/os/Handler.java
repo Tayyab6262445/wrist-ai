@@ -1,0 +1,3 @@
+package android.os;public class Handler{public Handler(Looper l){}public Handler(){}
+ public final boolean post(Runnable r){return postDelayed(r,0);}public final boolean postDelayed(Runnable r,long d){Looper.M m=new Looper.M();m.r=r;m.h=this;m.at=sim.World.now()+d;m.seq=Looper.n.incrementAndGet();Looper.q.add(m);return true;}
+ public final void removeCallbacks(Runnable r){for(Looper.M m:Looper.q)if(m.r==r&&m.h==this)Looper.q.remove(m);}public final void removeCallbacksAndMessages(Object o){for(Looper.M m:Looper.q)if(m.h==this)Looper.q.remove(m);}}

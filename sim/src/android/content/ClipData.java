@@ -1,0 +1,1 @@
+package android.content;public class ClipData{public CharSequence t;public static ClipData newPlainText(CharSequence l,CharSequence t){ClipData c=new ClipData();c.t=t;return c;}}

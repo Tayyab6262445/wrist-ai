@@ -1,0 +1,8 @@
+key.jks
+key.pass
+*.jks
+out/
+to/
+*.apk
+*.idsig
+*.jar

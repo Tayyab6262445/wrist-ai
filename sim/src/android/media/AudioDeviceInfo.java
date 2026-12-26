@@ -1,0 +1,1 @@
+package android.media;public final class AudioDeviceInfo{public static final int TYPE_BLUETOOTH_SCO=7,TYPE_BLUETOOTH_A2DP=8,TYPE_BUILTIN_MIC=15;final int t;final String n;public AudioDeviceInfo(int t,String n){this.t=t;this.n=n;}public int getType(){return t;}public CharSequence getProductName(){return n;}}

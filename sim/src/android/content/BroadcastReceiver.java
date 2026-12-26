@@ -1,0 +1,1 @@
+package android.content;public abstract class BroadcastReceiver{public int code;public BroadcastReceiver(){}public abstract void onReceive(Context c,Intent i);public final int getResultCode(){return code;}}

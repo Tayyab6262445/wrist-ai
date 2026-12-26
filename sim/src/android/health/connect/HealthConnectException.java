@@ -1,0 +1,1 @@
+package android.health.connect;public class HealthConnectException extends RuntimeException{public static final int ERROR_SECURITY=5;int c;public HealthConnectException(int c){this.c=c;}public int getErrorCode(){return c;}}

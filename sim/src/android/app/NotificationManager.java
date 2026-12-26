@@ -1,0 +1,1 @@
+package android.app;import sim.World;public class NotificationManager{public void createNotificationChannel(NotificationChannel c){}public void notify(int i,Notification n){World.notes.put(i,n);World.ev("NOTE "+n.extras.getCharSequence("android.text"));}public void cancel(int i){World.notes.remove(i);}}

@@ -1,0 +1,1 @@
+package android.media;public class Ringtone{public void setAudioAttributes(AudioAttributes a){}public void play(){sim.World.ev("RING phone");}public void stop(){sim.World.ev("RING stop");}}

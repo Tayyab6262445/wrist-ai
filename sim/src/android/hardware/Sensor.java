@@ -1,0 +1,1 @@
+package android.hardware;public final class Sensor{public static final int TYPE_STEP_COUNTER=new Integer(19),TYPE_SIGNIFICANT_MOTION=new Integer(17);public int t;public boolean w;Sensor(int t,boolean w){this.t=t;this.w=w;}}

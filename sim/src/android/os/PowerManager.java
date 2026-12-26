@@ -1,0 +1,2 @@
+package android.os;public final class PowerManager{public static final int PARTIAL_WAKE_LOCK=1;public WakeLock newWakeLock(int l,String t){return new WakeLock();}public boolean isIgnoringBatteryOptimizations(String p){return sim.World.batteryOk;}
+ public final class WakeLock{boolean h;public void acquire(long t){h=true;}public void acquire(){h=true;}public void release(){if(!h)throw new RuntimeException("WakeLock under-locked");h=false;}public boolean isHeld(){return h;}public void setReferenceCounted(boolean b){}}}

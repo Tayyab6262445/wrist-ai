@@ -1,0 +1,1 @@
+package android.os;public class BatteryManager{public int getIntProperty(int i){return sim.World.battery;}}

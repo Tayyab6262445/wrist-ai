@@ -1,0 +1,1 @@
+package android.os;public class SystemClock{public static long elapsedRealtime(){return sim.World.now();}public static long elapsedRealtimeNanos(){return sim.World.now()*1000000L;}public static long uptimeMillis(){return sim.World.now();}public static void sleep(long m){sim.World.vsleep(m);}}

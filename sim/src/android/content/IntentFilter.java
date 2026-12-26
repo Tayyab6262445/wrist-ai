@@ -1,0 +1,1 @@
+package android.content;public class IntentFilter{public final java.util.Set<String> acts=new java.util.HashSet<String>();public IntentFilter(String a){acts.add(a);}}

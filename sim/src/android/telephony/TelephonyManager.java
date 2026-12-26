@@ -1,0 +1,1 @@
+package android.telephony;public class TelephonyManager{public String getNetworkCountryIso(){return "pk";}}

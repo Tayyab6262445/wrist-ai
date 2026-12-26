@@ -1,0 +1,1 @@
+package android.media;public class RingtoneManager{public static android.net.Uri getDefaultUri(int t){return android.net.Uri.parse("ring");}public static Ringtone getRingtone(android.content.Context c,android.net.Uri u){return new Ringtone();}}

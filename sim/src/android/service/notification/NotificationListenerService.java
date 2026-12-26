@@ -1,0 +1,1 @@
+package android.service.notification;public abstract class NotificationListenerService extends android.app.Service{public android.os.IBinder onBind(android.content.Intent i){return null;}public void onListenerConnected(){}public void onNotificationPosted(StatusBarNotification s){}public void onNotificationRemoved(StatusBarNotification s){}}

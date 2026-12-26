@@ -1,0 +1,1 @@
+package android.bluetooth;public final class BluetoothDevice{public String getName(){return "NERV";}}

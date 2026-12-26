@@ -1,0 +1,1 @@
+package android.text;public class TextUtils{public static String join(CharSequence d,Iterable i){StringBuilder s=new StringBuilder();for(Object o:i){if(s.length()>0)s.append(d);s.append(o);}return s.toString();}public static String join(CharSequence d,Object[] i){return join(d,java.util.Arrays.asList(i));}}

@@ -1,0 +1,1 @@
+package android.widget;import android.content.Context;import android.view.*;import android.text.*;public class Spinner extends AbsSpinner{public Spinner(Context c){super(c);}public void pick(int i){sel=i;if(il!=null)il.onItemSelected(this,null,i,i);}}
