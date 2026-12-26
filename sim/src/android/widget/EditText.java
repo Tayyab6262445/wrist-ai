@@ -1,1 +1,1 @@
-package android.widget;import android.content.Context;import android.view.*;import android.text.*;public class EditText extends TextView{public EditText(Context c){super(c);}}
+package android.widget;import android.content.Context;import android.view.*;import android.text.*;public class EditText extends TextView{public EditText(Context c){super(c);}public int sel=-1;public void setSelection(int i){sel=i;}}
