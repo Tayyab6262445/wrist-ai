@@ -1,28 +1,33 @@
-# Publishing with Claude Code
+# Publishing a new version
 
-Open this folder in Claude Code and say: **Follow PUBLISH.md.** It needs Git and the GitHub CLI (`gh`), signed in with `gh auth login`.
+GitHub builds, tests, signs and releases the app by itself. Nothing needs to be installed on the PC.
 
-## First time
+## Every new version
 
-`Wrist_AI.apk` is in this folder but ignored by Git. It goes into the release, not the code.
+1. Change the code.
+2. Raise `versionCode` (by 1) and `versionName` in `AndroidManifest.xml`.
+3. Commit with a short message that says what changed. That message becomes the update notes shown in the app.
+4. Push to `main`.
 
-1. Check that `git status --ignored` lists `*.apk`, `*.jks` and `key.pass` as ignored. Never commit them.
-2. Create the repository and push. It must be public, because the app downloads updates without a login:
+The workflow in `.github/workflows/release.yml` then:
 
-       git init -b main
-       git add -A
-       git commit -m "Wrist AI 7.1"
-       gh repo create wrist-ai --public --source . --push
+- builds the APK with `build.sh`
+- checks that it is signed with the Wrist AI key (certificate SHA-256 starts with `351bad17c866`)
+- runs the rule tests in `test/`
+- publishes release `v<versionCode>` with `Wrist_AI.apk` attached
 
-3. Publish the release. The tag must be `v` plus the `versionCode` in `AndroidManifest.xml`:
+On the phone: Home, **Check for updates**, then **Update**. The key and settings stay.
 
-       gh release create v14 Wrist_AI.apk --title "Wrist AI 7.1" --notes "Update button on the Home tab"
+A push that does not raise `versionCode` is only built and tested. No release is made.
 
-4. On the phone: More tab, Updates, enter `YOUR_NAME/wrist-ai`. Then Home, Check for updates.
+Watch a build with `gh run watch`, or on the repository's Actions tab.
 
-## Every later version
+## The signing key
 
-1. Raise `versionCode` and `versionName` in `AndroidManifest.xml`.
-2. Build it, signed with the original key. Put `Wrist_AI_signing_key.jks` here as `key.jks`, and its password in a file called `key.pass`. If `key.jks` is missing, `build.sh` makes a new key and phones will refuse the update.
-3. Check the signature: `apksigner verify --print-certs Wrist_AI.apk` must show SHA-256 starting with `c663c7bfbf47`.
-4. Commit and push, then `gh release create vNN Wrist_AI.apk` with short notes. The app shows them on its update card.
+- The key is stored as two GitHub Secrets, `SIGNING_KEY_B64` and `SIGNING_KEY_PASS`. The workflow refuses to build a release without them.
+- The owner's backup copy is kept outside this repository. Never commit `*.jks`, `key.pass` or the secrets.
+- If the key is ever lost, phones will refuse every later update, and the app has to be installed fresh once.
+
+## Not covered by the cloud build
+
+The phone simulator tests in `sim/` (`all.sh`, `run.sh t84`) are not run in the cloud yet. The prayer-time comparison in `test/Extra.java` is skipped unless `/tmp/adhan.txt` is present.

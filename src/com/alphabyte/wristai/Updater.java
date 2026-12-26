@@ -3,7 +3,7 @@ import android.app.*;import android.content.*;import android.content.pm.*;import
 /** Updates the app in place from the latest release of a public GitHub repo. Android itself refuses any file not signed with our key. */
 final class Updater {
   /** Where updates come from. The setting on the More tab wins over this. */
-  static final String REPO="";static String api="https://api.github.com";static String repo(Context c){String r=Store.p(c).getString("repo","");return r.isEmpty()?REPO:r;}
+  static final String REPO="Tayyab6262445/wrist-ai";static String api="https://api.github.com";static String repo(Context c){String r=Store.p(c).getString("repo","");return r.isEmpty()?REPO:r;}
   /** A newer version found earlier and not installed yet. */
   static boolean waiting(Context c){return Store.p(c).getInt("newCode",0)>current(c)&&!Store.p(c).getString("newUrl","").isEmpty();}
   static String name(Context c){try{return c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName;}catch(Exception e){return "";}}

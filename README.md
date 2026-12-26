@@ -15,21 +15,11 @@ Guardian is not a medical device.
 
 ## Install
 
-Download `Wrist_AI.apk` from the latest release. After that, use **Update now** or **Check for updates** in the app.
+Download `Wrist_AI.apk` from the latest release and install it once. After that, use **Check for updates** and **Update** on the Home tab.
 
-## Build
+## Updates
 
-On Debian or Ubuntu: `apt install aapt dalvik-exchange zipalign apksigner libandroid-23-java default-jdk-headless`
-
-You also need an `android.jar` from Android 14 or newer. Then run:
-
-    ANDROID_NEW=/path/to/android.jar ./build.sh
-
-The first build creates `key.jks` and `key.pass`. Keep both private and backed up. An update only installs over an app signed with the same key.
-
-## Release
-
-Raise `versionCode` in `AndroidManifest.xml`, build, then publish a release tagged with that number (for example `v14`) with `Wrist_AI.apk` attached.
+GitHub builds, tests, signs and releases the app on every push that raises `versionCode` in `AndroidManifest.xml`. See `PUBLISH.md`.
 
 ## Data
 
