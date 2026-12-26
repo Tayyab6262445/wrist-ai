@@ -1,1 +1,1 @@
-package android.view;public abstract class Window{public Window(android.content.Context c){}public void addFlags(int f){}}
+package android.view;public abstract class Window{public int flags;public WindowManager.LayoutParams attrs=new WindowManager.LayoutParams();public Window(android.content.Context c){attrs.alpha=1f;attrs.dimAmount=1f;}public void addFlags(int f){flags|=f;}public WindowManager.LayoutParams getAttributes(){return attrs;}public void setAttributes(WindowManager.LayoutParams a){attrs=a;}}

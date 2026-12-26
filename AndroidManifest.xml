@@ -51,7 +51,7 @@
     <activity-alias android:name="HealthPrivacy" android:exported="true" android:targetActivity=".HomeActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
       <intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter>
     </activity-alias>
-    <activity android:name=".VoiceActivity" android:exported="true" android:launchMode="singleTask" android:taskAffinity="com.alphabyte.wristai.voice" android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode">
+    <activity android:name=".VoiceActivity" android:theme="@style/Ghost" android:exported="true" android:launchMode="singleTask" android:taskAffinity="com.alphabyte.wristai.voice" android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode">
       <intent-filter><action android:name="android.intent.action.VOICE_COMMAND"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
       <intent-filter><action android:name="android.intent.action.ASSIST"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
       <intent-filter><action android:name="android.speech.action.VOICE_SEARCH_HANDS_FREE"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>

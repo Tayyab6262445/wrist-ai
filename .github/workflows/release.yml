@@ -66,6 +66,7 @@ jobs:
           mkdir -p out/test
           javac -nowarn -encoding UTF-8 -cp "out/cls:$JSON:$A23" -d out/test test/*.java
           timeout 600 java -cp "out/test:out/cls:$JSON:$A23" com.alphabyte.wristai.B
+          timeout 120 java -cp "out/test:out/cls:$JSON:$A23" com.alphabyte.wristai.V
           set -o pipefail; timeout 600 java -cp "out/test:out/cls:$JSON:$A23" com.alphabyte.wristai.T | tee t.txt
           grep -q "ALL PASS" t.txt
 

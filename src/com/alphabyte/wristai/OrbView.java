@@ -8,7 +8,7 @@ final class OrbView extends View {
   @Override protected void onDraw(Canvas c){
     float t=(SystemClock.uptimeMillis()%600000)/1000f,cx=getWidth()/2f,cy=getHeight()/2f,b=Math.min(cx,cy)*.62f;
     float want=mode==LISTEN?level:mode==SPEAK?.35f+.25f*(float)Math.sin(t*9)*(float)Math.sin(t*3.7):.08f;smooth+=(want-smooth)*.25f;
-    int col=mode==LISTEN?0xFFFFB45E:mode==THINK?0xFF9BB8FF:mode==SPEAK?0xFFFFE3BC:0xFF8A8178;
+    int col=mode==LISTEN?0xFFFF4FA3:mode==THINK?0xFF9B6BFF:mode==SPEAK?0xFFFFC2E0:0xFF8A6F86;
     for(int i=0;i<4;i++){
       float q=b*(1+i*.11f+smooth*.35f*(i+1)/4);p.setColor(col);p.setAlpha(230-i*52);p.setStrokeWidth(b*(.045f-i*.008f));r.set(cx-q,cy-q,cx+q,cy+q);
       float sp=(mode==THINK?170:28)*(i%2==0?1:-1);c.drawArc(r,(t*sp+i*70)%360,mode==THINK?95:300,false,p);

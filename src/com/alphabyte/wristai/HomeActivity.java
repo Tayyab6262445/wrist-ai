@@ -2,7 +2,8 @@ package com.alphabyte.wristai;
 import android.app.*;import android.content.*;import android.content.res.ColorStateList;import android.graphics.*;import android.graphics.drawable.*;import android.net.Uri;import android.os.*;import android.provider.Settings;import android.speech.tts.*;import android.text.*;import android.view.*;import android.widget.*;import java.util.*;import org.json.*;
 /** The phone app: Home, Azan, Places, Voice, Settings. Every change saves itself. */
 public class HomeActivity extends Activity {
-  private static final int GOLD=0xFFFFB45E,INK=0xFFF3EEE7,SOFT=0xFFA9A29A,CARD=0xFF191922,LINE=0xFF2B2B36,OK=0xFF7FD6A2;
+  /** Theme: deep plum with pink and violet. */
+  static final int PINK=0xFFFF4FA3,VIOLET=0xFF9B6BFF,INK=0xFFFBEFF6,SOFT=0xFFBFA9BA,BG=0xFF130A13,NAV=0xFF1B101B,CARD=0xFF1F1320,LINE=0xFF3A2238,ROW=0xFF2A1A2A,SEL=0xFF3A1432,OK=0xFF6FE3B4;
   /** Page numbers in the order of the bottom bar. */
   private static final int[] ORDER={0,6,5,1,2,3,4};
   private int tab;private LinearLayout page,nav;private ScrollView scroll;private TextToSpeech tts;private boolean ttsReady;private boolean built;
@@ -13,9 +14,9 @@ public class HomeActivity extends Activity {
   private int d(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
 
   @Override protected void onCreate(Bundle b){
-    super.onCreate(b);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setFitsSystemWindows(true);root.setBackgroundColor(0xFF0C0C12);
+    super.onCreate(b);LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setFitsSystemWindows(true);root.setBackgroundColor(BG);
     scroll=new ScrollView(this);scroll.setClipToPadding(false);page=new LinearLayout(this);page.setOrientation(LinearLayout.VERTICAL);page.setPadding(d(16),d(12),d(16),d(28));scroll.addView(page);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-    nav=new LinearLayout(this);nav.setBackgroundColor(0xFF14141B);nav.setPadding(d(4),d(6),d(4),d(6));root.addView(nav,-1,-2);setContentView(root);
+    nav=new LinearLayout(this);nav.setBackgroundColor(NAV);nav.setPadding(d(6),d(8),d(6),d(8));root.addView(nav,-1,-2);setContentView(root);
     String[] n={"Home","Body","Plan","Azan","Places","Voice","More"};int[] ic={R.drawable.ic_mic,R.drawable.ic_heart,R.drawable.ic_plan,R.drawable.ic_moon,R.drawable.ic_pin,R.drawable.ic_voice,R.drawable.ic_gear};
     for(int i=0;i<7;i++){final int k=ORDER[i];LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setGravity(Gravity.CENTER);c.setPadding(0,d(6),0,d(6));c.setMinimumHeight(d(52));
       ImageView v=new ImageView(this);v.setImageResource(ic[i]);c.addView(v,d(22),d(22));TextView t=new TextView(this);t.setText(n[i]);t.setTextSize(12);t.setGravity(Gravity.CENTER);c.addView(t);c.setContentDescription(n[i]);
@@ -32,11 +33,15 @@ public class HomeActivity extends Activity {
 
   // ---- building blocks
   private GradientDrawable box(int col,int r){GradientDrawable g=new GradientDrawable();g.setColor(col);g.setCornerRadius(d(r));return g;}
+  /** The pink to violet gradient used for main buttons and the header. */
+  private GradientDrawable glow(int r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{PINK,VIOLET});g.setCornerRadius(d(r));return g;}
+  private GradientDrawable edge(int col,int r,int line){GradientDrawable g=box(col,r);g.setStroke(d(1),line);return g;}
   private TextView text(ViewGroup to,String s,float sp,int col,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(sp);t.setTextColor(col);t.setLineSpacing(0,1.15f);if(bold)t.setTypeface(Typeface.create("sans-serif-medium",0));to.addView(t,-1,-2);return t;}
-  private LinearLayout card(String title){LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setBackground(box(CARD,18));c.setPadding(d(16),d(14),d(16),d(14));LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.bottomMargin=d(12);page.addView(c,l);if(title!=null)text(c,title,17,INK,true).setPadding(0,0,0,d(6));return c;}
+  private LinearLayout card(String title){LinearLayout c=new LinearLayout(this);c.setOrientation(LinearLayout.VERTICAL);c.setBackground(edge(CARD,22,LINE));c.setPadding(d(18),d(16),d(18),d(16));LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.bottomMargin=d(14);page.addView(c,l);
+    if(title!=null){LinearLayout t=new LinearLayout(this);t.setGravity(Gravity.CENTER_VERTICAL);t.setPadding(0,0,0,d(8));View dot=new View(this);dot.setBackground(glow(4));t.addView(dot,d(4),d(18));TextView n=text(t,title,18,INK,true);n.setPadding(d(10),0,0,0);n.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));c.addView(t,-1,-2);}return c;}
   private TextView button(ViewGroup to,String s,boolean main,final Do r){
-    TextView b=new TextView(this);b.setText(s);b.setTextSize(15);b.setGravity(Gravity.CENTER);b.setTypeface(Typeface.create("sans-serif-medium",0));b.setTextColor(main?0xFF1B1206:GOLD);b.setMinHeight(d(48));b.setPadding(d(14),d(10),d(14),d(10));
-    GradientDrawable g=box(main?GOLD:0x00000000,14);if(!main)g.setStroke(d(1),0xFF5A4630);b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF),g,box(-1,14)));b.setClickable(true);b.setFocusable(true);
+    TextView b=new TextView(this);b.setText(s);b.setTextSize(15);b.setGravity(Gravity.CENTER);b.setTypeface(Typeface.create("sans-serif-medium",0));b.setTextColor(main?0xFFFFFFFF:PINK);b.setMinHeight(d(50));b.setPadding(d(14),d(10),d(14),d(10));
+    GradientDrawable g=main?glow(25):edge(0x14FF4FA3,25,0xFF6A2C55);b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF),g,box(-1,25)));b.setClickable(true);b.setFocusable(true);
     b.setOnClickListener(new View.OnClickListener(){public void onClick(View v){r.go();}});LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.topMargin=d(8);to.addView(b,l);return b;}
   private void toggle(ViewGroup to,String t,String sub,boolean v,final Set r){
     LinearLayout w=new LinearLayout(this);w.setGravity(Gravity.CENTER_VERTICAL);w.setMinimumHeight(d(52));LinearLayout x=new LinearLayout(this);x.setOrientation(LinearLayout.VERTICAL);text(x,t,15.5f,INK,false);if(sub!=null)text(x,sub,13,SOFT,false);w.addView(x,new LinearLayout.LayoutParams(0,-2,1));
@@ -57,7 +62,7 @@ public class HomeActivity extends Activity {
 
   private void show(int k){
     if(k!=tab)scroll.scrollTo(0,0);tab=k;View f=getCurrentFocus();if(f!=null)f.clearFocus();page.removeAllViews();
-    for(int i=0;i<7;i++){LinearLayout c=(LinearLayout)nav.getChildAt(i);boolean me=ORDER[i]==k;int col=me?GOLD:SOFT;((ImageView)c.getChildAt(0)).setColorFilter(col);((TextView)c.getChildAt(1)).setTextColor(col);c.setBackground(me?box(0xFF241C14,14):null);}
+    for(int i=0;i<7;i++){LinearLayout c=(LinearLayout)nav.getChildAt(i);boolean me=ORDER[i]==k;int col=me?PINK:SOFT;((ImageView)c.getChildAt(0)).setColorFilter(col);((TextView)c.getChildAt(1)).setTextColor(col);c.setBackground(me?box(SEL,16):null);}
     if(k==0)home();else if(k==1)azan();else if(k==2)places();else if(k==3)voice();else if(k==5)plan();else if(k==6)bodyTab();else settings();
   }
 
@@ -69,10 +74,13 @@ public class HomeActivity extends Activity {
   private boolean battery(){return ((PowerManager)getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());}
   private void step(ViewGroup c,String t,String why,String b,Do r){text(c,t,15.5f,INK,true).setPadding(0,d(8),0,0);text(c,why,13,SOFT,false);button(c,b,false,r);}
   private void home(){
-    FrameLayout h=new FrameLayout(this);h.setBackground(box(0xFF000000,22));h.setClipToOutline(true);ImageView im=new ImageView(this);im.setImageResource(R.drawable.hole);im.setScaleType(ImageView.ScaleType.CENTER_CROP);h.addView(im,-1,-1);
-    LinearLayout o=new LinearLayout(this);o.setOrientation(LinearLayout.VERTICAL);o.setGravity(Gravity.BOTTOM);o.setPadding(d(18),d(16),d(18),d(14));o.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0,0x20000000,0xD0000000}));
-    boolean need=!mic()||!Store.ready(this)||!assistant();text(o,"Wrist AI",28,INK,true);text(o,need?"A few steps left before your watch can talk to me":"Ready. Tap the voice icon on your watch.",14.5f,need?GOLD:OK,false);h.addView(o,-1,-1);
-    LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,d(210));l.bottomMargin=d(12);page.addView(h,l);
+    LinearLayout o=new LinearLayout(this);o.setOrientation(LinearLayout.VERTICAL);o.setGravity(Gravity.BOTTOM);o.setPadding(d(22),d(20),d(22),d(20));o.setBackground(glow(28));
+    int hr=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);text(o,(hr<5?"Good night":hr<12?"Good morning":hr<17?"Good afternoon":"Good evening")+", boss",15,0xE6FFFFFF,false);
+    text(o,"Wrist AI",32,0xFFFFFFFF,true).setPadding(0,d(2),0,d(12));
+    boolean need=!mic()||!Store.ready(this)||!assistant();LinearLayout pill=new LinearLayout(this);pill.setGravity(Gravity.CENTER_VERTICAL);pill.setPadding(d(12),d(8),d(14),d(8));pill.setBackground(box(0x38000000,20));
+    View dot=new View(this);dot.setBackground(box(need?0xFFFFD166:OK,5));pill.addView(dot,d(10),d(10));TextView st=text(pill,need?"A few steps left to finish setup":"Ready. Tap the voice icon on your watch.",14,0xFFFFFFFF,false);st.setPadding(d(8),0,0,0);
+    o.addView(pill,new LinearLayout.LayoutParams(-2,-2));
+    LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.bottomMargin=d(14);page.addView(o,l);
     boolean more=!ears()||!always()||!battery()||!(has("READ_CONTACTS")&&has("CALL_PHONE")&&has("READ_CALENDAR")&&has("SEND_SMS"))||Build.VERSION.SDK_INT>=33&&!has("POST_NOTIFICATIONS");
     if(need||more){LinearLayout c=card("Finish setup");
       final List<String> q=new ArrayList<String>();for(String s:new String[]{"RECORD_AUDIO","READ_CONTACTS","CALL_PHONE","ACCESS_FINE_LOCATION","ACCESS_COARSE_LOCATION","READ_CALENDAR","SEND_SMS"})if(!has(s))q.add("android.permission."+s);if(Build.VERSION.SDK_INT>=31&&!has("BLUETOOTH_CONNECT"))q.add("android.permission.BLUETOOTH_CONNECT");if(Build.VERSION.SDK_INT>=33&&!has("POST_NOTIFICATIONS"))q.add("android.permission.POST_NOTIFICATIONS");
@@ -114,13 +122,13 @@ public class HomeActivity extends Activity {
     button(c,"Add a task",true,new Do(){public void go(){task(a,null);}});
     flagPlan(c,"Remind me until it's done","9 AM to 10 PM on that day","say_tasks");final int[] ev={1,2,3,4};choose(c,"Repeat every",new String[]{"1 hour","2 hours","3 hours","4 hours"},Day.every(this)-1,new Pick(){public void at(int i){p().edit().putInt("taskEvery",ev[i]).apply();Day.plan(HomeActivity.this);}});
     c=card("Protocols");text(c,"One phrase, many actions. Say \u201cRun work protocol\u201d on the watch.",13.5f,SOFT,false);final JSONArray pr=Protocols.all(this);
-    for(int i=0;i<pr.length();i++){final JSONObject o=pr.optJSONObject(i);final String nm=o.optString("name");LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.VERTICAL);r.setPadding(d(12),d(10),d(12),d(10));r.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30FFFFFF),box(0xFF22222D,12),null));text(r,nm,16,INK,true);text(r,Protocols.describe(o),13.5f,SOFT,false);
+    for(int i=0;i<pr.length();i++){final JSONObject o=pr.optJSONObject(i);final String nm=o.optString("name");LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.VERTICAL);r.setPadding(d(12),d(10),d(12),d(10));r.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30FFFFFF),box(ROW,16),null));text(r,nm,16,INK,true);text(r,Protocols.describe(o),13.5f,SOFT,false);
       r.setOnClickListener(new View.OnClickListener(){public void onClick(View v){new AlertDialog.Builder(HomeActivity.this).setTitle(nm+" protocol").setMessage(Protocols.describe(o)).setPositiveButton("Run",new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int w){startActivity(new Intent(HomeActivity.this,VoiceActivity.class).setAction("test").putExtra("protocol",nm));}}).setNegativeButton("Close",null).setNeutralButton("Delete",new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int w){Protocols.remove(pr,nm);Protocols.save(HomeActivity.this,pr);show(5);}}).show();}});LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=d(8);c.addView(r,lp);}
     button(c,"Create a protocol",false,new Do(){public void go(){protocol();}});
     c=card("Morning briefing");flagPlan(c,"Speak it every morning","Weather, calendar and tasks","say_brief");final int bm=p().getInt("briefAt",480);button(c,"Time: "+clock(bm),false,new Do(){public void go(){new TimePickerDialog(HomeActivity.this,new TimePickerDialog.OnTimeSetListener(){public void onTimeSet(TimePicker v,int h,int m){p().edit().putInt("briefAt",h*60+m).apply();Day.plan(HomeActivity.this);show(5);}},bm/60,bm%60,false).show();}});button(c,"Hear it now",false,new Do(){public void go(){toast("Getting it ready");Day.briefNow(HomeActivity.this);}});
     c=card("Calendar");flagPlan(c,"Tell me before an event",null,"say_events");final int[] em={5,10,15,30,60};int es=2;for(int i=0;i<5;i++)if(em[i]==p().getInt("eventMin",15))es=i;choose(c,"How early",new String[]{"5 minutes","10 minutes","15 minutes","30 minutes","1 hour"},es,new Pick(){public void at(int i){p().edit().putInt("eventMin",em[i]).apply();Day.plan(HomeActivity.this);}});
-    if(!has("READ_CALENDAR"))text(c,"Allow the calendar on the Home tab.",13.5f,GOLD,false);else{long n=System.currentTimeMillis();List<String> e=Day.lines(this,n,Books.at(n,1,0));text(c,e.isEmpty()?"Nothing more today":android.text.TextUtils.join("\n",e),14.5f,SOFT,false).setPadding(0,d(6),0,0);}
-    c=card("Expenses");long n=System.currentTimeMillis();final JSONArray m=Day.money(this);text(c,"Rs "+Math.round(Books.sum(m,Books.since("month",n),new HashMap<String,Double>())),26,GOLD,true);text(c,"this month. Today: Rs "+Math.round(Books.sum(m,Books.since("today",n),new HashMap<String,Double>())),13.5f,SOFT,false);
+    if(!has("READ_CALENDAR"))text(c,"Allow the calendar on the Home tab.",13.5f,PINK,false);else{long n=System.currentTimeMillis();List<String> e=Day.lines(this,n,Books.at(n,1,0));text(c,e.isEmpty()?"Nothing more today":android.text.TextUtils.join("\n",e),14.5f,SOFT,false).setPadding(0,d(6),0,0);}
+    c=card("Expenses");long n=System.currentTimeMillis();final JSONArray m=Day.money(this);text(c,"Rs "+Math.round(Books.sum(m,Books.since("month",n),new HashMap<String,Double>())),26,PINK,true);text(c,"this month. Today: Rs "+Math.round(Books.sum(m,Books.since("today",n),new HashMap<String,Double>())),13.5f,SOFT,false);
     for(int i=m.length()-1;i>=Math.max(0,m.length()-8);i--){final int at=i;final JSONObject o=m.optJSONObject(i);TextView t=text(c,"Rs "+Math.round(o.optDouble("amt"))+"   "+o.optString("what")+"   "+new java.text.SimpleDateFormat("d MMM",Locale.ENGLISH).format(new Date(o.optLong("t"))),14.5f,INK,false);t.setMinHeight(d(44));t.setGravity(Gravity.CENTER_VERTICAL);t.setOnClickListener(new View.OnClickListener(){public void onClick(View v){new AlertDialog.Builder(HomeActivity.this).setMessage("Delete this expense?").setNegativeButton("Keep",null).setPositiveButton("Delete",new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int w){m.remove(at);p().edit().putString("money",m.toString()).commit();show(5);}}).show();}});}
     text(c,"To add one, tap the watch and say \u201c500 for petrol\u201d. Tap a line here to delete it.",13,SOFT,false).setPadding(0,d(8),0,0);
   }
@@ -141,13 +149,13 @@ public class HomeActivity extends Activity {
 
   // ---- Body
   private String ago(long t){int m=(int)Math.max(0,(Guard.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?m/60+" h ago":m/1440+" days ago";}
-  private void fact(ViewGroup c,String k,String v,String sub){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinimumHeight(d(48));LinearLayout x=new LinearLayout(this);x.setOrientation(LinearLayout.VERTICAL);text(x,k,15,INK,false);if(sub!=null)text(x,sub,12.5f,SOFT,false);r.addView(x,new LinearLayout.LayoutParams(0,-2,1));TextView t=new TextView(this);t.setText(v);t.setTextSize(18);t.setTextColor(GOLD);t.setTypeface(Typeface.create("sans-serif-medium",0));r.addView(t);c.addView(r,-1,-2);}
+  private void fact(ViewGroup c,String k,String v,String sub){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinimumHeight(d(48));LinearLayout x=new LinearLayout(this);x.setOrientation(LinearLayout.VERTICAL);text(x,k,15,INK,false);if(sub!=null)text(x,sub,12.5f,SOFT,false);r.addView(x,new LinearLayout.LayoutParams(0,-2,1));TextView t=new TextView(this);t.setText(v);t.setTextSize(18);t.setTextColor(PINK);t.setTypeface(Typeface.create("sans-serif-medium",0));r.addView(t);c.addView(r,-1,-2);}
   private void sync(){Guard.load(this,8,new Runnable(){public void run(){if(isFinishing()||isDestroyed())return;if(tab==6){int y=scroll.getScrollY();show(6);final int k=y;scroll.post(new Runnable(){public void run(){scroll.scrollTo(0,k);}});}}});}
   private void healthAsk(){List<String> q=new ArrayList<String>();for(String s:Guard.ASK)if(!Guard.may(this,s))q.add("android.permission.health."+s);if(!q.isEmpty())requestPermissions(q.toArray(new String[0]),3);}
   private void bodyTab(){
     final boolean on=Guard.on(this);Body.Snap s=Guard.snap;boolean read=Guard.canRead(this);if(on&&read&&(s==null||Guard.now()-s.at>90000)){sync();}
-    LinearLayout c=card(null);int n=Guard.today(this),g=Guard.goal(this);text(c,String.format(Locale.US,"%,d",n),40,GOLD,true);text(c,n>=g?"steps today. Goal done!":"steps today, "+String.format(Locale.US,"%,d",g-n)+" to go",14.5f,SOFT,false);
-    ProgressBar b=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);b.setMax(g);b.setProgress(Math.min(n,g));b.setProgressTintList(ColorStateList.valueOf(GOLD));LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,d(14));bl.topMargin=d(8);c.addView(b,bl);
+    LinearLayout c=card(null);int n=Guard.today(this),g=Guard.goal(this);text(c,String.format(Locale.US,"%,d",n),40,PINK,true);text(c,n>=g?"steps today. Goal done!":"steps today, "+String.format(Locale.US,"%,d",g-n)+" to go",14.5f,SOFT,false);
+    ProgressBar b=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);b.setMax(g);b.setProgress(Math.min(n,g));b.setProgressTintList(ColorStateList.valueOf(PINK));LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,d(14));bl.topMargin=d(8);c.addView(b,bl);
     boolean more=!Guard.canSense(this)||Build.VERSION.SDK_INT>=34&&(!read||!Guard.may(this,"READ_HEALTH_DATA_IN_BACKGROUND"));
     if(more){c=card("Set up Guardian");
       if(!Guard.canSense(this))step(c,"Physical activity","So the phone can count steps and notice a walk","Allow activity",new Do(){public void go(){requestPermissions(new String[]{"android.permission.ACTIVITY_RECOGNITION"},4);}});
@@ -160,8 +168,8 @@ public class HomeActivity extends Activity {
       if(h==null)fact(c,"Heart rate","No data",null);else{fact(c,"Heart rate",h[1]+" bpm",ago(h[0]));int r=Body.resting(s,w,t-Body.DAY,t);if(r>0)fact(c,"At rest, last 24 hours",r+" bpm",null);
         if(h[0]>=t-Body.DAY){SparkView v=new SparkView(this,s.heart,t-Body.DAY,t);v.setContentDescription("Heart rate over the last 24 hours");c.addView(v,-1,d(90));text(c,"Last 24 hours",12.5f,SOFT,false);}}
       int sl=Body.sleepMinutes(s,m-6*3600000L,t);fact(c,"Sleep last night",sl<30?"No data":sl/60+" h "+sl%60+" min",null);fact(c,"Oxygen",o==null?"No data":Math.round(o[1]/10.0)+"%",o==null?null:ago(o[0]));
-      if(s.heart.isEmpty()&&s.sleep.isEmpty())text(c,"Nothing has arrived yet. In GloryFit, turn on Health Connect in its settings and allow everything, then pull down to sync.",13.5f,GOLD,false).setPadding(0,d(6),0,0);
-      if(!s.problem.isEmpty())text(c,s.problem.equals("permission")?"Android did not allow part of this. Open Health Connect and allow Wrist AI.":"Part of the data could not be read. Try again in a minute.",13.5f,GOLD,false).setPadding(0,d(6),0,0);
+      if(s.heart.isEmpty()&&s.sleep.isEmpty())text(c,"Nothing has arrived yet. In GloryFit, turn on Health Connect in its settings and allow everything, then pull down to sync.",13.5f,PINK,false).setPadding(0,d(6),0,0);
+      if(!s.problem.isEmpty())text(c,s.problem.equals("permission")?"Android did not allow part of this. Open Health Connect and allow Wrist AI.":"Part of the data could not be read. Try again in a minute.",13.5f,PINK,false).setPadding(0,d(6),0,0);
       button(c,"Check now",false,new Do(){public void go(){toast("Checking\u2026");sync();}});
       Object[][] pl=Guard.places(this,s);if(pl.length>0){c=card("Heart rate by place");for(Object[] x:pl)fact(c,(String)x[0],x[1]+" bpm",null);text(c,"Average while awake and not walking, last 7 days.",12.5f,SOFT,false);}}
     c=card("Around you");int aq=p().getInt("aqi",-1);long at=p().getLong("aqiAt",0);fact(c,"Air quality",aq<0||Guard.now()-at>6*3600000L?"Not known yet":""+aq,aq<0?null:Body.airName(aq)+", "+ago(at));text(c,"US index. Data: Open-Meteo and CAMS.",12.5f,SOFT,false);
@@ -196,11 +204,11 @@ public class HomeActivity extends Activity {
 
   // ---- Places
   private void places(){
-    LinearLayout c=card("Where you are");text(c,here(),20,GOLD,true);long at=p().getLong("locAt",0);if(at>0)text(c,"Location updated "+Math.max(0,(System.currentTimeMillis()-at)/60000)+" minutes ago",13,SOFT,false);
+    LinearLayout c=card("Where you are");text(c,here(),20,PINK,true);long at=p().getLong("locAt",0);if(at>0)text(c,"Location updated "+Math.max(0,(System.currentTimeMillis()-at)/60000)+" minutes ago",13,SOFT,false);
     button(c,"Name this place",true,new Do(){public void go(){edit(null);}});text(c,"Or tap the watch and say \u201cSave this place as Office\u201d.",13,SOFT,false).setPadding(0,d(8),0,0);
     c=card("Alerts");flag(c,"Speak when I arrive","And read your reminder for that place","places",true);flag(c,"Ask me about new places","After about 10 minutes in one spot, once per place","askNew",true);
     final JSONArray a=Store.places(this);c=card("Saved places");if(a.length()==0)text(c,"None yet. Name your home first, then your office.",14.5f,SOFT,false);
-    for(int i=0;i<a.length();i++){final JSONObject o=a.optJSONObject(i);LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.VERTICAL);r.setPadding(d(12),d(10),d(12),d(10));r.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30FFFFFF),box(0xFF22222D,12),null));text(r,o.optString("name"),16,INK,true);text(r,o.optString("note").isEmpty()?"No reminder. Tap to add one.":"\u201c"+o.optString("note")+"\u201d",13.5f,SOFT,false);r.setOnClickListener(new View.OnClickListener(){public void onClick(View v){edit(o);}});LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.topMargin=d(8);c.addView(r,l);}
+    for(int i=0;i<a.length();i++){final JSONObject o=a.optJSONObject(i);LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.VERTICAL);r.setPadding(d(12),d(10),d(12),d(10));r.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30FFFFFF),box(ROW,16),null));text(r,o.optString("name"),16,INK,true);text(r,o.optString("note").isEmpty()?"No reminder. Tap to add one.":"\u201c"+o.optString("note")+"\u201d",13.5f,SOFT,false);r.setOnClickListener(new View.OnClickListener(){public void onClick(View v){edit(o);}});LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.topMargin=d(8);c.addView(r,l);}
   }
   private void edit(final JSONObject o){
     LinearLayout f=new LinearLayout(this);f.setOrientation(LinearLayout.VERTICAL);f.setPadding(d(22),d(8),d(22),0);final String[] v={o==null?"":o.optString("name"),o==null?"":o.optString("note")};
@@ -214,14 +222,29 @@ public class HomeActivity extends Activity {
 
   // ---- Voice
   private void hear(boolean ur){if(!ttsReady){toast("The voice engine is still starting");return;}String t=ur?"السلام علیکم باس، میں آپ کی گھڑی کی آواز ہوں۔":"Hello boss, this is how I sound on your watch.";if(!Speech.apply(this,tts,t)){toast("No "+(ur?"Urdu":"English")+" voice on this phone");return;}tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"hear");}
+  /** One voice to tap: a round badge, its name and accent, and a tick when it is the one in use. */
+  private void voiceRow(ViewGroup c,String name,String about,int g,boolean on,final Do r){
+    LinearLayout w=new LinearLayout(this);w.setGravity(Gravity.CENTER_VERTICAL);w.setPadding(d(12),d(10),d(14),d(10));w.setMinimumHeight(d(60));
+    w.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30FFFFFF),on?edge(SEL,16,PINK):box(ROW,16),null));w.setContentDescription("Voice: "+name);
+    TextView b=new TextView(this);b.setText(name.substring(0,1));b.setTextSize(17);b.setTextColor(0xFFFFFFFF);b.setGravity(Gravity.CENTER);b.setTypeface(Typeface.create("sans-serif-medium",0));
+    b.setBackground(g==Speech.FEMALE?box(PINK,20):g==Speech.MALE?box(VIOLET,20):box(0xFF5A4A58,20));w.addView(b,d(40),d(40));
+    LinearLayout x=new LinearLayout(this);x.setOrientation(LinearLayout.VERTICAL);x.setPadding(d(12),0,d(8),0);text(x,name,16,INK,true);if(about!=null)text(x,about,13,SOFT,false);w.addView(x,new LinearLayout.LayoutParams(0,-2,1));
+    TextView t=new TextView(this);t.setText(on?"\u2713":"\u25B6");t.setTextSize(on?20:15);t.setTextColor(on?PINK:SOFT);w.addView(t);
+    w.setOnClickListener(new View.OnClickListener(){public void onClick(View v){r.go();}});LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.topMargin=d(8);c.addView(w,l);
+  }
   private void pick(ViewGroup c,final boolean ur){
-    final List<Voice> v=Speech.list(tts,ur);final String key=ur?"voiceUr":"voiceEn";String[] n=new String[v.size()+1];n[0]="Phone default";int now=0;for(int i=0;i<v.size();i++){n[i+1]=Speech.label(v.get(i),i+1);if(v.get(i).getName().equals(p().getString(key,"")))now=i+1;}
-    choose(c,ur?"Urdu voice":"English voice",n,now,new Pick(){public void at(int i){save(key,i==0?"":v.get(i-1).getName());hear(ur);}});button(c,ur?"Hear Urdu voice":"Hear English voice",false,new Do(){public void go(){hear(ur);}});
+    final String key=ur?"voiceUr":"voiceEn";final String now=p().getString(key,"");final List<Voice> v=Speech.choices(tts,ur);
+    if(v.isEmpty()){text(c,ur?"No Urdu voice on this phone yet. Tap Get more voices and download Urdu.":"No English voice found.",14,SOFT,false);return;}
+    voiceRow(c,"Phone default","Whatever your phone normally uses",Speech.OTHER,now.isEmpty(),new Do(){public void go(){save(key,"");show(3);hear(ur);}});
+    int last=-1,n=0;for(final Voice x:v){int g=Speech.gender(x.getName());n++;
+      if(g!=last){last=g;text(c,g==Speech.FEMALE?"Female":g==Speech.MALE?"Male":"Other voices",13,PINK,true).setPadding(d(2),d(14),0,0);}
+      voiceRow(c,Speech.nick(x.getName(),n),Speech.about(x),g,!now.isEmpty()&&Speech.same(now,x.getName()),new Do(){public void go(){save(key,x.getName());show(3);hear(ur);}});}
   }
   private void voice(){
-    LinearLayout c=card("Choose a voice");if(!ttsReady)text(c,"Loading voices…",14.5f,SOFT,false);else{pick(c,false);pick(c,true);}
-    if(ttsReady){final Voice gb=Speech.british(tts);if(gb!=null)button(c,"Use a British voice",false,new Do(){public void go(){save("voiceEn",gb.getName());show(3);hear(false);}});}
-    slide(c,"Speed","rate");slide(c,"Pitch","pitch");text(c,"Voices marked online need internet and start a little slower.",13,SOFT,false);button(c,"Get more voices",false,new Do(){public void go(){open("com.android.settings.TTS_SETTINGS",false);}});
+    LinearLayout c=card("Watch voice");text(c,"Tap a voice to hear it. Your pick is used for everything the watch says.",13.5f,SOFT,false);if(!ttsReady)text(c,"Loading voices…",14.5f,SOFT,false);else pick(c,false);
+    c=card("Urdu voice");if(!ttsReady)text(c,"Loading voices…",14.5f,SOFT,false);else pick(c,true);
+    c=card("Speed and pitch");slide(c,"Speed","rate");slide(c,"Pitch","pitch");text(c,"Voices that need internet start a little slower.",13,SOFT,false);button(c,"Get more voices",false,new Do(){public void go(){open("com.android.settings.TTS_SETTINGS",false);}});
+    c=card("While I listen");flag(c,"Show the screen on the phone","Off: everything happens in the background, nothing appears on the phone","showSession",false);
     c=card("Personality");choose(c,"How it talks",new String[]{"Friendly","Butler: calm, precise, dry wit"},Store.butler(this)?1:0,new Pick(){public void at(int i){p().edit().putBoolean("butler",i==1).remove("greet").apply();show(3);}});
     c=card("What it says");choose(c,"Language for alerts",new String[]{"Urdu","English"},Store.urdu(this)?0:1,new Pick(){public void at(int i){p().edit().putBoolean("alertsUrdu",i==0).apply();}});
     field(c,"When it is ready to listen (empty for beep only)","greet",Store.greet(this),InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);flag(c,"Talk while thinking","\u201cOne second, boss\u201d","fill",true);

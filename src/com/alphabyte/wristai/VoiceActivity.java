@@ -29,10 +29,13 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     if(Build.VERSION.SDK_INT>=27)try{Activity.class.getMethod("setShowWhenLocked",boolean.class).invoke(this,true);Activity.class.getMethod("setTurnScreenOn",boolean.class).invoke(this,true);}catch(Exception e){}
     FrameLayout f=new FrameLayout(this);ImageView bg=new ImageView(this);bg.setImageResource(R.drawable.hole);bg.setScaleType(ImageView.ScaleType.CENTER_CROP);bg.setAlpha(.35f);f.addView(bg,-1,-1);
     LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);int d=(int)(22*getResources().getDisplayMetrics().density);l.setPadding(d,d*2,d,d);
-    status=text(24,0xFFFFC27A);status.setGravity(Gravity.CENTER);said=text(16,0xFFB9B2AA);reply=text(20,0xFFFFFFFF);orb=new OrbView(this);
+    status=text(24,HomeActivity.PINK);status.setGravity(Gravity.CENTER);said=text(16,HomeActivity.SOFT);reply=text(20,0xFFFFFFFF);orb=new OrbView(this);
     l.addView(status);l.addView(orb,new LinearLayout.LayoutParams(-1,0,1));ScrollView sv=new ScrollView(this);LinearLayout in=new LinearLayout(this);in.setOrientation(LinearLayout.VERTICAL);in.addView(said);in.addView(reply);sv.addView(in);l.addView(sv,new LinearLayout.LayoutParams(-1,0,1));
     Button x=new Button(this);x.setText("Close");x.setAllCaps(false);x.setOnClickListener(new View.OnClickListener(){public void onClick(View v){finish();}});l.addView(x);
-    f.addView(l,-1,-1);setContentView(f);
+    f.addView(l,-1,-1);f.setBackgroundColor(HomeActivity.BG);setContentView(f);
+    // By default the session is invisible: the window is fully see-through and touches pass to whatever is behind it.
+    // It stays a real foreground activity, so Android still lets it use the mic and the watch audio.
+    if(!Store.p(this).getBoolean("showSession",false)){WindowManager.LayoutParams wl=getWindow().getAttributes();wl.alpha=0f;wl.dimAmount=0f;getWindow().setAttributes(wl);getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);}
     link=new Link(this);am=link.am;h.postDelayed(callCheck,400);history=Store.history(this);
     String a=getIntent()==null?"":String.valueOf(getIntent().getAction());log("--- Session: "+a.substring(a.lastIndexOf('.')+1));
     if(checkSelfPermission("android.permission.RECORD_AUDIO")!=0){status.setText("Open Wrist AI and allow the microphone first");log("Microphone not allowed");return;}
