@@ -77,8 +77,8 @@ class T3{
  static void t35_remember(){
   talk(j("remember","value","passport is in the blue bag"),j("recall","value","passport"),j("forget","value","passport"),j("recall","value","passport"),BYE);
   ck(saw("you told me: passport is in the blue bag."),"recalls what it was told");ck(saw("Forgotten: passport is in the blue bag."),"forgets");ck(saw("You haven't told me anything about that."),"gone after forget");ck(Mind.mem(World.app).length()==0,"memory empty");
-  asked.clear();talk(j("remember","value","locker code is 4512"),j("none","reply","It's 4512."),BYE);ck(asked.stream().skip(1).anyMatch(o->o.toString().contains("locker code is 4512")),"memories reach the AI as facts");
-  Store.p(World.app).edit().putBoolean("private",true).commit();asked.clear();talk(j("none","reply","Hello."),BYE);ck(asked.stream().noneMatch(o->o.toString().contains("locker code is 4512")),"private mode keeps memories on the phone");
+  World.log.clear();asked.clear();talk(j("remember","value","locker code is 4512"),j("none","reply","It's 4512."),BYE);ck(asked.stream().skip(1).anyMatch(o->o.toString().contains("locker code is 4512")),"memories reach the AI as facts");
+  Store.p(World.app).edit().putBoolean("private",true).commit();World.log.clear();asked.clear();talk(j("none","reply","Hello."),BYE);ck(asked.stream().noneMatch(o->o.toString().contains("locker code is 4512")),"private mode keeps memories on the phone");
   Activity a=T2.home(5);ck(T2.shows(a,"locker code is 4512"),"Plan tab lists it");View d=T2.byDesc(a,"Delete: locker code is 4512");if(d!=null)World.ui(()->d.click());World.vsleep(300);ck(Mind.mem(World.app).length()==0,"delete from the app");World.ui(()->a.finish());}
  static void t36_place_reminder(){
   World.lastLoc=new Location(30.15,71.52,20);World.ui(()->Store.savePlace(World.app,"Home",""));hub();
@@ -90,10 +90,10 @@ class T3{
   Activity a=T2.home(2);ck(T2.shows(a,"Place reminders")&&T2.shows(a,"Add a place reminder"),"Places tab card");World.ui(()->a.finish());}
  static void t37_recap_news(){
   talk(j("recap","value","Shipped the ERP release and went to the gym."),BYE);ck(Mind.recaps(World.app).length()==1,"recap saved");
-  asked.clear();turn(j("week"));ai.add("TJ, a strong week: you shipped a release and kept up the gym.");talk(BYE);ck(saw("a strong week"),"week summary spoken");ck(asked.stream().anyMatch(o->o.toString().contains("Shipped the ERP release")),"recaps used for the week");
+  World.log.clear();asked.clear();turn(j("week"));ai.add("TJ, a strong week: you shipped a release and kept up the gym.");talk(BYE);ck(saw("a strong week"),"week summary spoken");ck(asked.stream().anyMatch(o->o.toString().contains("Shipped the ERP release")),"recaps used for the week");
   World.ui(()->Day.plan(World.app));ck(World.alarm("recap")!=null&&World.alarm("week")!=null,"night and Sunday alarms");hub();World.fire("recap");ck(hear("how was your day?",15000),"asks at night");
   Mind.newsApi=U;rss="<rss><channel><item><title>Pakistan beat India by 5 wickets - Dawn News</title></item><item><title>Gold price falls in Karachi market today - Geo</title></item></channel></rss>";
-  asked.clear();turn(j("news","value","cricket"));ai.add("Pakistan beat India by five wickets. Gold fell in Karachi.");talk(BYE);
+  World.log.clear();asked.clear();turn(j("news","value","cricket"));ai.add("Pakistan beat India by five wickets. Gold fell in Karachi.");talk(BYE);
   ck(saw("Pakistan beat India by five wickets."),"news spoken");ck(asked.stream().anyMatch(o->o.toString().contains("Pakistan beat India by 5 wickets")&&!o.toString().contains("Dawn News")),"headlines sent without sources");
   rss="<rss></rss>";Mind.newsApi="https://news.google.com";}
  static void t38_github(){Cloud.githubApi=U;World.ui(()->Hub.start(World.app));World.vsleep(800);Store.p(World.app).edit().putString("githubToken","g").commit();String at=iso(System.currentTimeMillis()-3600000);
