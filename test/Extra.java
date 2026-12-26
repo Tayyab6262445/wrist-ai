@@ -19,10 +19,10 @@ a.getJSONObject(0).put("said",d0+21*H);T.ok(Books.next(a,d0+21*H,2)==Books.at(d0
 T.ok(Books.done(a,1,td,true)==1&&Books.dueNow(a,d0+11*H,2).isEmpty(),"done stops");T.ok(Books.done(a,-1,tm,true)==1&&Books.next(a,d0+9*H,2)==0,"all done");
 JSONArray b=new JSONArray();Books.addTask(b,"x",td,d0+15*H+600000);T.ok(Books.next(b,d0+15*H+600001,2)==d0+17*H+600000,"added midday waits 2h");T.ok(Books.late(b,tm).size()==1,"late");T.ok(!Books.goodDate("2026-02-31")&&Books.goodDate("2026-12-27"),"date");
 long nw=System.currentTimeMillis();
-JSONArray c=new JSONArray();Books.addTask(c,"Call",td,d0+8*H,7*60+30,true);Books.addTask(c,"Gym",td,d0+8*H,18*60,false);Books.addTask(c,"Read",td,d0+8*H);
+JSONArray c=new JSONArray();Books.addTask(c,"Call",td,d0+H,7*60+30,true);Books.addTask(c,"Gym",td,d0+H,18*60,false);Books.addTask(c,"Read",td,d0+H);
 T.ok(Books.hhmm(1730)==1050&&Books.hhmm(0)==-1&&Books.hhmm(2460)==-1&&Books.hhmm(1299)==-1,"hhmm");T.ok(Books.clock(1050).equals("5:30 PM")&&Books.clock(0).equals("12:00 AM"),"clock");
 T.ok(c.getJSONObject(0).optBoolean("star")&&!c.getJSONObject(2).has("at"),"star and no time");T.ok(Books.dueNow(c,d0+7*H+30*60000,2).size()==1,"timed task before 9 AM");
-T.ok(Books.speakable(c,d0+9*H).size()==2,"evening task not read out in the morning");T.ok(Books.dueNow(c,d0+18*H,2).size()==1&&Books.dueNow(c,d0+18*H,2).get(0).optString("text").equals("Gym"),"due at its time");
+T.ok(Books.speakable(c,d0+9*H).size()==2,"evening task not read out in the morning");T.ok(!Books.dueNow(c,d0+17*H,2).contains(c.getJSONObject(1))&&Books.dueNow(c,d0+18*H,2).contains(c.getJSONObject(1)),"due at its time");
 T.ok(Books.names(Books.open(c,td)).equals("Call at 7:30 AM, Gym at 6:00 PM, Read"),Books.names(Books.open(c,td)));
 JSONArray l=new JSONArray();Books.addTask(l,"Late show",td,d0+8*H,23*60,false);T.ok(Books.dueNow(l,d0+23*H,2).size()==1&&Books.dueNow(l,d0+22*H,2).isEmpty(),"late time works after 10 PM");
 JSONArray f=new JSONArray();Books.addTask(f,"Meet",tm,d0+8*H,15*60,false);T.ok(Books.next(f,d0+12*H,2)==Books.at(d0,1,15),"tomorrow at its time");
