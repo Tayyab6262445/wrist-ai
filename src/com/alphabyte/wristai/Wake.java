@@ -5,6 +5,7 @@ public class Wake extends BroadcastReceiver {
   public void onReceive(Context c,Intent i){
     String a=String.valueOf(i.getAction());
     if(a.equals("weather")){Hub.weather(c);Day.plan(c);return;}
+    if(a.equals("cloud")){Cloud.check(c,null);return;}
     if(a.equals("body")){if(Guard.me==null)Hub.start(c);Guard.check(c);return;}
     if(a.equals("safety")){Guard.safetyDue(c);return;}
     if(a.equals("okay")){Guard.alive(c);return;}
@@ -18,7 +19,7 @@ public class Wake extends BroadcastReceiver {
         Hub.note(c,"azan",50,Lines.prayer(n,fri,false),null);Hub.say(c,Lines.prayer(n,fri,Store.urdu(c)),Hub.AZAN);Store.log(c,"Prayer alert "+Lines.PRAYER[n]);}
       return;
     }
-    Prayer.schedule(c);Day.plan(c);Hub.planWeather(c);Guard.plan(c);
+    Prayer.schedule(c);Day.plan(c);Hub.planWeather(c);Guard.plan(c);Cloud.plan(c);
     if(a.equals(Intent.ACTION_BOOT_COMPLETED)){if(Store.p(c).getBoolean("hub",true))Hub.note(c,"answers",51,"Phone restarted. Tap here once so I can speak calls and messages again.",HomeActivity.class);}
     else if(a.equals(Intent.ACTION_MY_PACKAGE_REPLACED))Hub.start(c);
   }

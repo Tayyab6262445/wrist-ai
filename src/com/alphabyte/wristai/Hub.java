@@ -40,11 +40,11 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
   @Override public void onCreate(){super.onCreate();me=this;
     try{startForeground(9,build(this,"status","Ready to speak calls, messages, azan and places",HomeActivity.class,true));}catch(RuntimeException e){Store.log(this,"Android did not allow the background service. Open the app once.");stopSelf();}
     wake=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"wristai:alert");wake.setReferenceCounted(false);
-    am=(AudioManager)getSystemService(AUDIO_SERVICE);lm=(LocationManager)getSystemService(LOCATION_SERVICE);restoreRing();tts=new TextToSpeech(this,this);Prayer.schedule(this);watchPlaces();weather(this);Day.plan(this);registerReceiver(power,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));pollPc();Store.log(this,"Background service started");guard=new Guard(this);}
+    am=(AudioManager)getSystemService(AUDIO_SERVICE);lm=(LocationManager)getSystemService(LOCATION_SERVICE);restoreRing();tts=new TextToSpeech(this,this);Prayer.schedule(this);watchPlaces();weather(this);Day.plan(this);registerReceiver(power,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));pollPc();Cloud.plan(this);Store.log(this,"Background service started");guard=new Guard(this);}
   @Override public int onStartCommand(Intent i,int f,int id){
-    if(i!=null&&i.hasExtra("text"))add(i.getStringExtra("text"),i.getIntExtra("kind",MESSAGE));if(i!=null&&i.hasExtra("ring"))ring(i.getStringExtra("ring"));
+    if(i!=null&&i.hasExtra("text"))add(i.getStringExtra("text"),i.getIntExtra("kind",MESSAGE));if(i!=null&&i.hasExtra("ring"))ring(i.getStringExtra("ring"));if(i!=null&&i.hasExtra("siren"))alarm(i.getStringExtra("siren"));
     watchPlaces();if(guard!=null)guard.sense();return Store.p(this).getBoolean("hub",true)?START_STICKY:START_NOT_STICKY;}
-  @Override public void onDestroy(){me=null;if(guard!=null){guard.stop();guard=null;}cancel(false);restoreRing();try{unregisterReceiver(power);}catch(RuntimeException e){}h.removeCallbacksAndMessages(null);if(tts!=null)tts.shutdown();try{lm.removeUpdates(this);}catch(RuntimeException e){}if(wake!=null&&wake.isHeld())wake.release();super.onDestroy();}
+  @Override public void onDestroy(){me=null;h.removeCallbacks(sirenTick);if(sm!=null){sm.release();sm=null;}if(guard!=null){guard.stop();guard=null;}cancel(false);restoreRing();try{unregisterReceiver(power);}catch(RuntimeException e){}h.removeCallbacksAndMessages(null);if(tts!=null)tts.shutdown();try{lm.removeUpdates(this);}catch(RuntimeException e){}if(wake!=null&&wake.isHeld())wake.release();super.onDestroy();}
 
   // ---- speaking queue
   public void onInit(int s){if(s!=TextToSpeech.SUCCESS){Store.log(this,"Text to speech failed");return;}ready=true;
@@ -57,6 +57,7 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
   private final Runnable retry=new Runnable(){public void run(){next();}};
   private void next(){
     h.removeCallbacks(retry);if(now!=null||!ready)return;
+    if(sm!=null){h.postDelayed(retry,3000);return;}
     if(q.isEmpty()){if(wake.isHeld()&&ringText.isEmpty())wake.release();if(!Store.p(this).getBoolean("hub",true)&&ringText.isEmpty())stopSelf();return;}
     int mode=am.getMode();boolean busy=VoiceActivity.active||mode==AudioManager.MODE_IN_CALL||mode==AudioManager.MODE_IN_COMMUNICATION;long t=SystemClock.elapsedRealtime();
     Item b=null;for(Iterator<Item> it=q.iterator();it.hasNext();){Item x=it.next();if(t-x.at>(x.kind==CALL?8000:x.kind==AZAN?8*60000:x.kind==TASK||x.kind==INFO?20*60000:x.kind==HEART?6*60000:3*60000)){it.remove();continue;}if(b==null||RANK[x.kind]<RANK[b.kind])b=x;}
@@ -115,6 +116,29 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
     if(x!=null&&x.kind==CALL&&!ringText.isEmpty()&&++ringCount<5)h.postDelayed(new Runnable(){public void run(){if(!ringText.isEmpty())add(ringText,CALL);}},3500);
     h.postDelayed(retry,600);}
   private void cancel(boolean again){Item x=now;now=null;run++;stopSound();if(again&&x!=null){if(x.kind!=CALL&&x.kind!=TEST)q.add(0,x);h.postDelayed(retry,3000);}}
+
+  // ---- project alarm: a minute of beeps that no tap, voice session or button stops. Only a real phone call stops it.
+  static void siren(Context c,String t){if(me!=null)me.alarm(t);else go(c,new Intent(c,Hub.class).putExtra("siren",t));}
+  static boolean sirenOn(){return me!=null&&me.sm!=null;}
+  private MediaPlayer sm;private final List<String> sirenSay=new ArrayList<String>();private long sirenEnd;private int volWas=-1,volStream;
+  private void alarm(String t){
+    sirenSay.add(t);if(sm!=null)return;if(now!=null)cancel(true);wake.acquire(90000);
+    try{File f=new File(getCacheDir(),"siren.wav");if(!f.exists()){FileOutputStream o=new FileOutputStream(f);o.write(Cloud.beep());o.close();}
+      // On the watch speaker when it is there. Without the watch it beeps on the phone, because this alarm must be noticed.
+      AudioDeviceInfo to=Store.p(this).getString("where","watch").equals("phone")?null:media();
+      MediaPlayer m=new MediaPlayer();m.setAudioAttributes(new AudioAttributes.Builder().setUsage(to!=null?AudioAttributes.USAGE_MEDIA:AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+      FileInputStream in=new FileInputStream(f);try{m.setDataSource(in.getFD());m.prepare();}finally{in.close();}
+      if(to!=null)try{MediaPlayer.class.getMethod("setPreferredDevice",AudioDeviceInfo.class).invoke(m,to);}catch(Exception e){}
+      int st=to!=null?AudioManager.STREAM_MUSIC:AudioManager.STREAM_ALARM,max=am.getStreamMaxVolume(st),v=am.getStreamVolume(st);if(v<max*7/10){volWas=v;volStream=st;am.setStreamVolume(st,max*7/10,0);}
+      m.setLooping(true);m.start();sm=m;sirenEnd=SystemClock.elapsedRealtime()+60000;Store.log(this,"Project alarm beeping on "+(to!=null?"watch speaker":"phone"));h.postDelayed(sirenTick,500);
+    }catch(Exception e){Store.log(this,"Project alarm failed: "+e.getClass().getSimpleName());sirenDone();}
+  }
+  private final Runnable sirenTick=new Runnable(){public void run(){if(sm==null)return;int m=am.getMode();
+    if(m==AudioManager.MODE_RINGTONE||m==AudioManager.MODE_IN_CALL||!ringText.isEmpty()){Store.log(Hub.this,"Project alarm stopped for a phone call");sirenDone();return;}
+    if(SystemClock.elapsedRealtime()>=sirenEnd){Store.log(Hub.this,"Project alarm finished");sirenDone();return;}h.postDelayed(this,500);}};
+  private void sirenDone(){h.removeCallbacks(sirenTick);if(sm!=null){try{sm.stop();}catch(RuntimeException e){}sm.release();sm=null;}
+    if(volWas>=0){try{am.setStreamVolume(volStream,volWas,0);}catch(RuntimeException e){}volWas=-1;}
+    for(String s:sirenSay)add(s,INFO);sirenSay.clear();h.postDelayed(retry,600);}
 
   // ---- ringing calls
   private void ring(String t){ringText=t;ringCount=0;if(now!=null)cancel(true);add(t,CALL);h.removeCallbacks(ringOver);h.postDelayed(ringOver,60000);}

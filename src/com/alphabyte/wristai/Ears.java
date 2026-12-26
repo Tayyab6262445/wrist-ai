@@ -35,6 +35,7 @@ public class Ears extends NotificationListenerService {
     Parcelable[] ms=x.getParcelableArray("android.messages");
     if(ms!=null&&ms.length>0&&ms[ms.length-1] instanceof Bundle){Bundle m=(Bundle)ms[ms.length-1];String from=str(m,"sender");if(from.isEmpty()&&m.get("sender_person")==null)return;   // your own reply
       String conv=str(x,"android.conversationTitle");boolean g=x.getBoolean("android.isGroupConversation",!conv.isEmpty());at=m.getLong("time");if(System.currentTimeMillis()-at>5*60000L)return;if(!from.isEmpty())who=from;if(g)group=conv.isEmpty()?str(x,"android.title"):conv;if(!str(m,"text").isEmpty())text=str(m,"text");}
+    Cloud.heard(this,who,text);
     who=Lines.clean(who);group=Lines.clean(group);if(!group.isEmpty()&&group.endsWith(": "+who))group=group.substring(0,group.length()-who.length()-2);
     if(who.isEmpty()||who.equalsIgnoreCase(app))return;
     if(!kind.equals("mail"))keep(group.isEmpty()?who:group,app,n);if(!Store.says(this,kind))return;
