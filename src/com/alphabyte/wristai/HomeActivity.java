@@ -354,7 +354,7 @@ public class HomeActivity extends Activity {
   private void change(JSONObject o,String name,String note){try{JSONArray a=Store.places(this),n=new JSONArray();for(int i=0;i<a.length();i++){JSONObject x=a.getJSONObject(i);if(x.optString("id").equals(o.optString("id"))){if(name==null)continue;x.put("name",name).put("note",note);}n.put(x);}Store.places(this,n);}catch(JSONException e){}}
 
   // ---- Voice
-  private void hear(boolean ur){if(!ttsReady){toast("The voice engine is still starting");return;}String t=ur?"السلام علیکم ٹی جے، میں آپ کی گھڑی کی آواز ہوں۔":"Hello TJ, this is how I sound on your watch.";if(!Speech.apply(this,tts,t)){toast("No "+(ur?"Urdu":"English")+" voice on this phone");return;}tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"hear");}
+  private void hear(boolean ur){if(!ttsReady){toast("The voice engine is still starting");return;}String t=ur?"السلام علیکم ٹی جے، میں آپ کی گھڑی کی آواز ہوں۔":"Hello TJ, this is how I sound on your watch.";if(!Speech.apply(this,tts,t)){toast("No "+(ur?"Urdu":"English")+" voice on this phone");return;}if(Hub.talking()){toast("The watch is speaking an alert. Try the voice again in a moment.");return;}Hub.hold=android.os.SystemClock.elapsedRealtime()+6000;tts.speak(t,TextToSpeech.QUEUE_FLUSH,null,"hear");}
   /** One voice to tap: a round badge, its name and accent, and a tick when it is the one in use. */
   private void voiceRow(ViewGroup c,String name,String about,int g,boolean on,final Do r){
     LinearLayout w=new LinearLayout(this);w.setGravity(Gravity.CENTER_VERTICAL);w.setPadding(d(12),d(10),d(14),d(10));w.setMinimumHeight(d(60));

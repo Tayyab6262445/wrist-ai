@@ -58,9 +58,12 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
     if(kind==MESSAGE){int m=0;for(Item y:q)if(y.kind==MESSAGE)m++;if(m>=4){Store.log(this,"Too many messages at once, skipped one");return;}}
     q.add(x);wake.acquire(150000);next();}
   private final Runnable retry=new Runnable(){public void run(){next();}};
+  /** The phone screen's voice preview holds the queue until this time, so two sounds never play at once. */
+  static volatile long hold;
+  static boolean talking(){Hub x=me;return x!=null&&(x.now!=null||x.sm!=null||x.fm!=null);}
   private void next(){
     h.removeCallbacks(retry);if(now!=null||!ready)return;
-    if(sm!=null||fm!=null){h.postDelayed(retry,3000);return;}
+    if(sm!=null||fm!=null||SystemClock.elapsedRealtime()<hold){h.postDelayed(retry,sm!=null||fm!=null?3000:1000);return;}
     if(q.isEmpty()){if(wake.isHeld()&&ringText.isEmpty())wake.release();if(!Store.p(this).getBoolean("hub",true)&&ringText.isEmpty())stopSelf();return;}
     int mode=am.getMode();boolean busy=VoiceActivity.active||mode==AudioManager.MODE_IN_CALL||mode==AudioManager.MODE_IN_COMMUNICATION;long t=SystemClock.elapsedRealtime();
     Item b=null;for(Iterator<Item> it=q.iterator();it.hasNext();){Item x=it.next();if(t-x.at>(x.kind==CALL?8000:x.kind==AZAN?8*60000:x.kind==TASK||x.kind==INFO?20*60000:x.kind==HEART?6*60000:3*60000)){it.remove();continue;}if(b==null||RANK[x.kind]<RANK[b.kind])b=x;}
