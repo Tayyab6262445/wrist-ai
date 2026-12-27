@@ -2,7 +2,7 @@ package com.alphabyte.wristai;
 import android.app.*;import android.content.*;import android.content.pm.*;import android.net.Uri;import android.os.*;import android.widget.Toast;import java.io.*;import java.net.*;
 /** Updates the app in place from the latest release of a public GitHub repo. Android itself refuses any file not signed with our key. */
 final class Updater {
-  /** Where updates come from. The setting on the More tab wins over this. */
+  /** Where updates come from. The setting in Settings, About and help wins over this. */
   static final String REPO="Tayyab6262445/wrist-ai";static String api="https://api.github.com";static String repo(Context c){String r=Store.p(c).getString("repo","");return r.isEmpty()?REPO:r;}
   /** A newer version found earlier and not installed yet. */
   static boolean waiting(Context c){return Store.p(c).getInt("newCode",0)>current(c)&&!Store.p(c).getString("newUrl","").isEmpty();}
@@ -15,7 +15,7 @@ final class Updater {
   static int current(Context c){try{return c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionCode;}catch(Exception e){return 0;}}
   private static HttpURLConnection get(String u)throws IOException{HttpURLConnection c=(HttpURLConnection)new URL(u).openConnection();c.setConnectTimeout(10000);c.setReadTimeout(30000);c.setRequestProperty("User-Agent","WristAI");if(c.getResponseCode()!=200)throw new IOException(c.getResponseCode()==404?"No release found in that GitHub repo.":"Update server error "+c.getResponseCode()+".");return c;}
   static void check(final Activity a,final boolean loud,final Runnable found){
-    final String repo=repo(a);if(repo.isEmpty()||busy){if(loud)Toast.makeText(a,repo.isEmpty()?"Enter the GitHub repo on the More tab first":"Already checking",Toast.LENGTH_LONG).show();return;}
+    final String repo=repo(a);if(repo.isEmpty()||busy){if(loud)Toast.makeText(a,repo.isEmpty()?"Enter the GitHub repo in Settings, About and help first":"Already checking",Toast.LENGTH_LONG).show();return;}
     if(!repo.matches("[\\w.-]+/[\\w.-]+")){if(loud)Toast.makeText(a,"Write the repo as name/repo",Toast.LENGTH_LONG).show();return;}
     busy=true;final Handler h=new Handler(Looper.getMainLooper());
     new Thread(){public void run(){
