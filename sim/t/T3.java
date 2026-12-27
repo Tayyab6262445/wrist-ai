@@ -134,4 +134,16 @@ class T3{
   World.a2dp=false;World.watch=false;World.ui(()->Hub.me.watchGone());World.vsleep(300);ck(!World.notes.containsKey(56),"no left-behind alert at home");World.a2dp=true;World.watch=true;
   loc(30.17,71.52,0);World.vsleep(1500);loc(30.15,71.52,0);ck(hear("Welcome home, TJ. Charge the watch. One task left: Pay bill.",15000),"welcome-home summary");World.vsleep(2000);ck(!saw("You've reached Home"),"replaces the plain arrival line");
   loc(30.17,71.52,0);World.vsleep(1500);loc(30.15,71.52,0);World.vsleep(3000);ck(logCount("Welcome home summary")==1,"once in two hours");}
+
+ static void t40_pc_power()throws Exception{java.util.List<String> got=new java.util.concurrent.CopyOnWriteArrayList<>();String[] reply={"new"};
+  com.sun.net.httpserver.HttpServer s=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
+  s.createContext("/",e->{String b=new String(e.getRequestBody().readAllBytes(),"UTF-8");got.add(b);String w=new org.json.JSONObject(b).optString("what");byte[] o=(reply[0].equals("new")?"{\"done\":\""+w+"\"}":"{\"state\":\"ready\"}").getBytes("UTF-8");e.sendResponseHeaders(200,o.length);e.getResponseBody().write(o);e.close();});s.start();
+  try{talk(j("pc_power","value","shutdown"),BYE);ck(saw("Connect your PC"),"needs setup first");World.log.clear();
+   Store.p(World.app).edit().putString("pcHost","127.0.0.1:"+s.getAddress().getPort()).putString("pcKey","k").commit();
+   talk(j("pc_power","value","shutdown"),j("confirm_yes"),BYE);ck(saw("Shut down your PC in one minute?"),"asks first");ck(got.size()==1&&got.get(0).contains("\"shutdown\""),"shutdown sent after yes: "+got);ck(saw("Your PC will shut down in one minute"),"confirms");World.log.clear();
+   talk(j("pc_power","value","restart"),j("confirm_no"),BYE);ck(got.size()==1,"nothing sent on no");ck(saw("the PC stays on"),"says it stays on");World.log.clear();
+   talk(j("pc_power","value","lock"),BYE);ck(got.size()==2&&got.get(1).contains("lock"),"lock needs no yes");ck(saw("Your PC is locked"),"locked");World.log.clear();
+   talk(j("pc_power","value","cancel shutdown"),BYE);ck(saw("PC shutdown cancelled"),"cancel");World.log.clear();
+   reply[0]="old";talk(j("pc_power","value","lock"),BYE);ck(saw("PC script is out of date"),"old script on the PC");World.log.clear();
+   s.stop(0);talk(j("pc_power","value","lock"),BYE);ck(saw("can't reach your PC"),"PC off");}finally{s.stop(0);}}
 }

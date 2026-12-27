@@ -240,6 +240,7 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     else if(a.equals("protocol_delete")){org.json.JSONArray l=Protocols.all(this);boolean ok=Protocols.remove(l,r.value);if(ok)Protocols.save(this,l);say(ok?"Protocol deleted.":"I don't have a protocol called "+r.value+".",false);}
     else if(a.equals("message"))message(r.value,r.note);
     else if(a.equals("ultron"))ultron(r.value);
+    else if(a.equals("pc_power"))pcPower(r.value);
     else if(a.equals("emergency"))emergency();
     else if(a.equals("note_clear")){p.edit().remove("notes").apply();say("All notes cleared.",false);}
     else say(or(r.reply,"Sorry, I have no answer for that."),false);
@@ -309,6 +310,13 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
   private void emergency(){
     String bad=Sos.problem(this);if(bad!=null){say(bad+" To get help now, call your local emergency number.",false);return;}
     say("Emergency. I will text your location in a few seconds. Tap the watch again to cancel.",true);sos=true;h.postDelayed(fireSos,12000);
+  }
+  private void pcPower(String v){
+    SharedPreferences p=Store.p(this);if(p.getString("pcHost","").isEmpty()||p.getString("pcKey","").isEmpty()){say("Connect your PC in Wrist AI settings first.",false);return;}
+    final String w=Pc.power(v);if(w.isEmpty()){say("Should I shut down, restart, sleep or lock the PC?",false);return;}
+    Runnable go=new Runnable(){public void run(){busy=true;status.setText("Calling your PC");new Thread(){public void run(){final String[] r=Pc.power(getApplicationContext(),w);
+      h.post(new Runnable(){public void run(){if(dead)return;busy=false;log("PC "+w+(r[1].isEmpty()?" failed: "+r[0]:" sent"));say(r[0],false);}});}}.start();}};
+    if(w.equals("lock")||w.equals("cancel"))go.run();else ask(Pc.powerAsk(w)+" Say yes to go ahead.","Okay, the PC stays on.",go);
   }
   private void ultron(final String job){
     final SharedPreferences p=Store.p(this);if(p.getString("pcHost","").isEmpty()||p.getString("pcKey","").isEmpty()){say("Connect Ultron in Wrist AI settings first.",false);return;}if(job.isEmpty()){say("What should Ultron do?",false);return;}

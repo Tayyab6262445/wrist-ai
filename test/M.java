@@ -40,4 +40,7 @@ public static void main(String[] x)throws Exception{long now=System.currentTimeM
  ok(Books.charge(100,true,1,false,3)==null&&Books.charge(100,true,1,false,23)==null&&"full".equals(Books.charge(100,true,1,false,7)),"quiet at night");
  ok("early".equals(Books.charge(30,false,1,false,14))&&Books.charge(31,false,1,false,14)==null&&Books.charge(20,false,0,false,14)==null&&Books.charge(20,false,-1,false,14)==null,"unplugged early, only on the change");
  ok(Lines.charged(false).equals("TJ, your phone is fully charged.")&&Lines.unplugged(25,false).equals("TJ, the charger came out at 25 percent.")&&Lines.unplugged(25,true).contains("ٹی جے"),"charge lines");
+ ok(Pc.power("shutdown").equals("shutdown")&&Pc.power("turn off my computer").equals("shutdown")&&Pc.power("PC band karo").equals("shutdown")&&Pc.power("restart").equals("restart")&&Pc.power("reboot the laptop").equals("restart"),"pc power words");
+ ok(Pc.power("sleep").equals("sleep")&&Pc.power("lock it").equals("lock")&&Pc.power("cancel the shutdown").equals("cancel")&&Pc.power("don't shut down").equals("cancel")&&Pc.power("block").equals("")&&Pc.power("").equals("")&&Pc.power(null).equals(""),"pc power edge cases");
+ ok(Pc.powerAsk("shutdown").startsWith("Shut down your PC in one minute?")&&Pc.powerDone("restart").contains("cancel PC shutdown"),"pc power lines");
  System.out.println(n+" mind checks, "+f+" failed");System.exit(f==0?0:1);}}
