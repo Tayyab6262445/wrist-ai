@@ -36,4 +36,8 @@ public static void main(String[] x)throws Exception{long now=System.currentTimeM
  ok(Mind.welcomeLine("Charge the watch",Arrays.asList("Pay bill","Call Ali","Gym","Read","Cook"),"9:00 PM Client call",70,2,false).equals("Welcome home, TJ. Charge the watch. 5 tasks left: Pay bill, Call Ali, Gym, 2 more. Next: 9:00 PM Client call. Rain is likely soon. 2 project problems need a look."),Mind.welcomeLine("Charge the watch",Arrays.asList("Pay bill","Call Ali","Gym","Read","Cook"),"9:00 PM Client call",70,2,false));
  ok(Mind.welcomeLine("",Arrays.asList("x"),"",0,0,true).startsWith("گھر میں خوش آمدید"),"welcome urdu");
  Vad.heardAt=0;ok(Vad.loudness(now)==0,"noise unknown");Vad.heard=10;Vad.heardAt=now;ok(Vad.loudness(now)==1,"quiet");Vad.heard=100;ok(Vad.loudness(now)==2,"normal");Vad.heard=800;ok(Vad.loudness(now)==3&&Vad.loudness(now+31*60000L)==0,"noisy, then stale");
+ ok("full".equals(Books.charge(100,true,1,false,14))&&Books.charge(100,true,1,true,14)==null&&Books.charge(99,true,1,false,14)==null,"full once");
+ ok(Books.charge(100,true,1,false,3)==null&&Books.charge(100,true,1,false,23)==null&&"full".equals(Books.charge(100,true,1,false,7)),"quiet at night");
+ ok("early".equals(Books.charge(30,false,1,false,14))&&Books.charge(31,false,1,false,14)==null&&Books.charge(20,false,0,false,14)==null&&Books.charge(20,false,-1,false,14)==null,"unplugged early, only on the change");
+ ok(Lines.charged(false).equals("TJ, your phone is fully charged.")&&Lines.unplugged(25,false).equals("TJ, the charger came out at 25 percent.")&&Lines.unplugged(25,true).contains("ٹی جے"),"charge lines");
  System.out.println(n+" mind checks, "+f+" failed");System.exit(f==0?0:1);}}

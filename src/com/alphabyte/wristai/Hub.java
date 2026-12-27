@@ -182,7 +182,11 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
   private final BroadcastReceiver power=new BroadcastReceiver(){public void onReceive(Context c,Intent i){
     SharedPreferences p=Store.p(c);boolean ch=i.getIntExtra("plugged",0)!=0;int l=i.getIntExtra("level",100)*100/Math.max(1,i.getIntExtra("scale",100)),told=p.getInt("battTold",0);
     if((ch||l>25)&&told!=0)p.edit().putInt("battTold",0).apply();int say=Books.battery(l,ch,ch||l>25?0:told);
-    if(say>0){p.edit().putInt("battTold",say).apply();if(p.getBoolean("say_battery",true)){note(c,"answers",60,Lines.battery(l,false),null);say(c,Lines.battery(l,Store.urdu(c)),INFO);}}}};
+    if(say>0){p.edit().putInt("battTold",say).apply();if(p.getBoolean("say_battery",true)){note(c,"answers",60,Lines.battery(l,false),null);say(c,Lines.battery(l,Store.urdu(c)),INFO);}}
+    int was=p.getInt("chgWas",-1);boolean full=p.getBoolean("fullTold",false);if(!ch||l<95)full=false;
+    String e=Books.charge(l,ch,was,full,Calendar.getInstance().get(Calendar.HOUR_OF_DAY));if(ch&&l>=100)full=true;
+    p.edit().putInt("chgWas",ch?1:0).putBoolean("fullTold",full).apply();
+    if(e!=null&&p.getBoolean("say_charge",true)){boolean ur=Store.urdu(c);String t=e.equals("full")?Lines.charged(ur):Lines.unplugged(l,ur);Store.log(c,e.equals("full")?"Phone fully charged":"Charger came out at "+l+"%");say(c,t,INFO);}}};
 
   // ---- Ultron on the PC: ask every 15 seconds until the job is finished
   static void ultronStarted(Context c,String id){Store.p(c).edit().putString("pcJob",id).putLong("pcAt",System.currentTimeMillis()).commit();if(me!=null)me.pollPc();else go(c,new Intent(c,Hub.class));}

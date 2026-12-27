@@ -26,6 +26,8 @@ final class Lines {
   private static String n(long v,boolean ur){return v<0?(ur?"منفی ":"minus ")+(-v):""+v;}
   static String tasks(String names,boolean many,boolean ur){return ur?"ٹی جے، آج "+(many?"یہ کام باقی ہیں: ":"یہ کام باقی ہے: ")+names+"۔ ہو جائے تو گھڑی دبا کر بتا دیں۔":"TJ, still to do today: "+names+". Tap the watch and tell me when it's done.";}
   static String rain(boolean ur){return ur?"ٹی جے، اگلے دو گھنٹوں میں بارش کا امکان ہے۔":"TJ, rain is likely in the next two hours.";}
+  static String charged(boolean ur){return ur?"ٹی جے، فون پوری طرح چارج ہو گیا ہے۔":"TJ, your phone is fully charged.";}
+  static String unplugged(int l,boolean ur){return ur?"ٹی جے، فون "+l+" فیصد پر چارجر سے نکل گیا ہے۔":"TJ, the charger came out at "+l+" percent.";}
   static String battery(int l,boolean ur){return ur?"ٹی جے، فون کی بیٹری "+l+" فیصد رہ گئی ہے۔":"TJ, your phone battery is down to "+l+" percent.";}
   static String event(String t,int min,boolean ur){return ur?"ٹی جے، "+min+" منٹ بعد "+t+" ہے۔":"TJ, "+t+" starts in "+min+" minutes.";}
   /** sky from Brain.sky or null; events like "3:00 PM Client call". */

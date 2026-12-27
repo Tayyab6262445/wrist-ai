@@ -38,5 +38,9 @@ final class Books {
   /** True once per dry spell: rain likely soon, daytime, not mentioned in the last six hours. */
   static boolean rain(double chance,int hour,long now,long last){return chance>=60&&hour>=7&&hour<23&&now-last>6*3600000L;}
   /** Battery level to announce, or 0. told = the last level announced since charging. */
+  /** Charging news: "full" once per charge (never 11 PM to 7 AM, when the phone charges overnight), "early" when the charger comes out at 30% or less. was: -1 unknown, 0 unplugged, 1 plugged. */
+  static String charge(int level,boolean plugged,int was,boolean fullTold,int hour){
+    if(plugged)return level>=100&&!fullTold&&hour>=7&&hour<23?"full":null;
+    return was==1&&level<=30?"early":null;}
   static int battery(int level,boolean charging,int told){if(charging)return 0;if(level<=10&&told!=10)return 10;if(level<=20&&told==0)return 20;return 0;}
 }
