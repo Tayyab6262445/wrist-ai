@@ -40,7 +40,7 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
   @Override public void onCreate(){super.onCreate();me=this;
     try{startForeground(9,build(this,"status","Ready to speak calls, messages, azan and places",HomeActivity.class,true));}catch(RuntimeException e){Store.log(this,"Android did not allow the background service. Open the app once.");stopSelf();}
     wake=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"wristai:alert");wake.setReferenceCounted(false);
-    am=(AudioManager)getSystemService(AUDIO_SERVICE);lm=(LocationManager)getSystemService(LOCATION_SERVICE);restoreRing();tts=new TextToSpeech(this,this);Prayer.schedule(this);watchPlaces();weather(this);Day.plan(this);registerReceiver(power,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));pollPc();Cloud.plan(this);watchDevices();Store.log(this,"Background service started");guard=new Guard(this);}
+    am=(AudioManager)getSystemService(AUDIO_SERVICE);lm=(LocationManager)getSystemService(LOCATION_SERVICE);restoreRing();tts=new TextToSpeech(this,this);Prayer.schedule(this);watchPlaces();weather(this);Day.plan(this);registerReceiver(power,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));Cloud.plan(this);watchDevices();Store.log(this,"Background service started");guard=new Guard(this);}
   @Override public int onStartCommand(Intent i,int f,int id){
     if(i!=null&&i.hasExtra("text"))add(i.getStringExtra("text"),i.getIntExtra("kind",MESSAGE));if(i!=null&&i.hasExtra("ring"))ring(i.getStringExtra("ring"));if(i!=null&&i.hasExtra("siren"))alarm(i.getStringExtra("siren"));if(i!=null&&i.getBooleanExtra("find",false))findToggle();
     watchPlaces();if(guard!=null)guard.sense();return Store.p(this).getBoolean("hub",true)?START_STICKY:START_NOT_STICKY;}
@@ -187,17 +187,6 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
     String e=Books.charge(l,ch,was,full,Calendar.getInstance().get(Calendar.HOUR_OF_DAY));if(ch&&l>=100)full=true;
     p.edit().putInt("chgWas",ch?1:0).putBoolean("fullTold",full).apply();
     if(e!=null&&p.getBoolean("say_charge",true)){boolean ur=Store.urdu(c);String t=e.equals("full")?Lines.charged(ur):Lines.unplugged(l,ur);Store.log(c,e.equals("full")?"Phone fully charged":"Charger came out at "+l+"%");say(c,t,INFO);}}};
-
-  // ---- Ultron on the PC: ask every 15 seconds until the job is finished
-  static void ultronStarted(Context c,String id){Store.p(c).edit().putString("pcJob",id).putLong("pcAt",System.currentTimeMillis()).commit();if(me!=null)me.pollPc();else go(c,new Intent(c,Hub.class));}
-  private final Runnable pc=new Runnable(){public void run(){pollPc();}};
-  private void pollPc(){
-    h.removeCallbacks(pc);final SharedPreferences p=Store.p(this);final String id=p.getString("pcJob","");if(id.isEmpty())return;if(System.currentTimeMillis()-p.getLong("pcAt",0)>20*60000L){p.edit().remove("pcJob").apply();say(this,"TJ, I lost touch with Ultron.",INFO);return;}wake.acquire(150000);
-    new Thread(){public void run(){JSONObject r=null;try{r=Pc.send(p.getString("pcHost",""),p.getString("pcKey",""),new JSONObject().put("do","status").put("id",id));}catch(Exception e){}final JSONObject o=r;
-      h.post(new Runnable(){public void run(){if(me==null)return;if(o==null||o.optString("state").equals("working")){h.postDelayed(pc,15000);return;}
-        p.edit().remove("pcJob").putString("pcResult",o.optString("text")).apply();boolean ok=o.optBoolean("ok"),u=Store.urdu(Hub.this);String t=o.optString("text").trim();Store.log(Hub.this,"Ultron finished: "+(ok?"done":"not completed"));
-        note(Hub.this,"answers",61,"Ultron "+(ok?"finished. ":"did not finish. ")+t,HomeActivity.class);say(Hub.this,ok?u?"ٹی جے، الٹرون نے کام مکمل کر دیا ہے۔ تفصیل فون پر ہے۔":"TJ, Ultron finished the job. Details are on your phone.":u?"ٹی جے، الٹرون یہ کام پورا نہیں کر سکا۔ وجہ فون پر ہے۔":"TJ, Ultron couldn't finish that. The reason is on your phone.",INFO);}});}}.start();
-  }
 
   // ---- temperature
   static void weather(final Context c){

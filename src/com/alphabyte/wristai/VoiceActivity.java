@@ -239,7 +239,6 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     else if(a.equals("protocol_save")){org.json.JSONArray l=Protocols.all(this);int n=0;try{n=Protocols.put(l,r.value,r.steps);}catch(org.json.JSONException e){}if(n==0)say("I couldn't turn that into a protocol. Tell me its name and what it should do.",false);else{Protocols.save(this,l);org.json.JSONObject x=l.optJSONObject(l.length()-1);say(x.optString("name")+" protocol saved: "+Protocols.describe(x)+".",false);}}
     else if(a.equals("protocol_delete")){org.json.JSONArray l=Protocols.all(this);boolean ok=Protocols.remove(l,r.value);if(ok)Protocols.save(this,l);say(ok?"Protocol deleted.":"I don't have a protocol called "+r.value+".",false);}
     else if(a.equals("message"))message(r.value,r.note);
-    else if(a.equals("ultron"))ultron(r.value);
     else if(a.equals("pc_power"))pcPower(r.value);
     else if(a.equals("emergency"))emergency();
     else if(a.equals("note_clear")){p.edit().remove("notes").apply();say("All notes cleared.",false);}
@@ -313,16 +312,10 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
   }
   private void pcPower(String v){
     SharedPreferences p=Store.p(this);if(p.getString("pcHost","").isEmpty()||p.getString("pcKey","").isEmpty()){say("Connect your PC in Wrist AI settings first.",false);return;}
-    final String w=Pc.power(v);if(w.isEmpty()){say("Should I shut down, restart, sleep or lock the PC?",false);return;}
+    final String w=Pc.power(v);if(w.isEmpty()){say("For now I can only shut down the PC.",false);return;}
     Runnable go=new Runnable(){public void run(){busy=true;status.setText("Calling your PC");new Thread(){public void run(){final String[] r=Pc.power(getApplicationContext(),w);
       h.post(new Runnable(){public void run(){if(dead)return;busy=false;log("PC "+w+(r[1].isEmpty()?" failed: "+r[0]:" sent"));say(r[0],false);}});}}.start();}};
-    if(w.equals("lock")||w.equals("cancel"))go.run();else ask(Pc.powerAsk(w)+" Say yes to go ahead.","Okay, the PC stays on.",go);
-  }
-  private void ultron(final String job){
-    final SharedPreferences p=Store.p(this);if(p.getString("pcHost","").isEmpty()||p.getString("pcKey","").isEmpty()){say("Connect Ultron in Wrist AI settings first.",false);return;}if(job.isEmpty()){say("What should Ultron do?",false);return;}
-    ask("Job for Ultron: "+job+". Should I start it?","Okay, not started.",new Runnable(){public void run(){busy=true;status.setText("Calling your PC");
-      new Thread(){public void run(){String id="",e="";try{id=Pc.send(p.getString("pcHost",""),p.getString("pcKey",""),new org.json.JSONObject().put("do","run").put("text",job)).getString("id");}catch(java.io.IOException x){e=x instanceof java.net.ConnectException||x instanceof java.net.SocketTimeoutException||x instanceof java.net.UnknownHostException||x.getMessage()==null?"I can't reach your PC. Is it on, and is the Ultron script running?":x.getMessage();}catch(Exception x){e="The PC sent an answer I couldn't read.";}
-        final String i=id,er=e;h.post(new Runnable(){public void run(){if(dead)return;log("Ultron job "+(er.isEmpty()?"started":"failed: "+er));if(er.isEmpty())Hub.ultronStarted(VoiceActivity.this,i);say(er.isEmpty()?"Ultron is on it. I'll tell you when it's done.":er,er.isEmpty());}});}}.start();}});
+    if(w.equals("cancel"))go.run();else ask(Pc.powerAsk(w)+" Say yes to go ahead.","Okay, the PC stays on.",go);
   }
   private void later(){new Thread(){public void run(){final String s=Day.briefing(VoiceActivity.this)+Guard.morning(getApplicationContext());h.post(new Runnable(){public void run(){if(dead)return;own=true;say(s,false);}});}}.start();}
   private void prepareCall(String v){

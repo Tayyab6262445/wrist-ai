@@ -141,9 +141,9 @@ class T3{
   try{talk(j("pc_power","value","shutdown"),BYE);ck(saw("Connect your PC"),"needs setup first");World.log.clear();
    Store.p(World.app).edit().putString("pcHost","127.0.0.1:"+s.getAddress().getPort()).putString("pcKey","k").commit();
    talk(j("pc_power","value","shutdown"),j("confirm_yes"),BYE);ck(saw("Shut down your PC in one minute?"),"asks first");ck(got.size()==1&&got.get(0).contains("\"shutdown\""),"shutdown sent after yes: "+got);ck(saw("Your PC will shut down in one minute"),"confirms");World.log.clear();
-   talk(j("pc_power","value","restart"),j("confirm_no"),BYE);ck(got.size()==1,"nothing sent on no");ck(saw("the PC stays on"),"says it stays on");World.log.clear();
-   talk(j("pc_power","value","lock"),BYE);ck(got.size()==2&&got.get(1).contains("lock"),"lock needs no yes");ck(saw("Your PC is locked"),"locked");World.log.clear();
-   talk(j("pc_power","value","cancel shutdown"),BYE);ck(saw("PC shutdown cancelled"),"cancel");World.log.clear();
-   reply[0]="old";talk(j("pc_power","value","lock"),BYE);ck(saw("PC script is out of date"),"old script on the PC");World.log.clear();
-   s.stop(0);talk(j("pc_power","value","lock"),BYE);ck(saw("can't reach your PC"),"PC off");}finally{s.stop(0);}}
+   talk(j("pc_power","value","shutdown"),j("confirm_no"),BYE);ck(got.size()==1,"nothing sent on no");ck(saw("the PC stays on"),"says it stays on");World.log.clear();
+   talk(j("pc_power","value","restart"),BYE);ck(got.size()==1&&saw("only shut down the PC"),"only shutdown for now");World.log.clear();
+   talk(j("pc_power","value","cancel shutdown"),BYE);ck(got.size()==2&&got.get(1).contains("cancel")&&saw("PC shutdown cancelled"),"cancel needs no yes");World.log.clear();
+   reply[0]="old";talk(j("pc_power","value","cancel"),BYE);ck(saw("PC script is out of date"),"old script on the PC");World.log.clear();
+   s.stop(0);talk(j("pc_power","value","cancel"),BYE);ck(saw("can't reach your PC"),"PC off");}finally{s.stop(0);}}
 }
