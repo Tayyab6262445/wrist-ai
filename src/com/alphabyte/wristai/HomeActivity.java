@@ -411,7 +411,7 @@ public class HomeActivity extends Activity {
     int sn=Sos.numbers(this).size();row(g,R.drawable.ic_shield,"Emergency",sn==0?"No numbers yet":sn==1?"1 number":sn+" numbers",17);
     row(g,R.drawable.ic_pc,"Your PC",p().getString("pcHost","").isEmpty()?"Not set up":"Shut down from the watch",16);
     g=group("App");
-    row(g,R.drawable.ic_info,"About and help","Version "+Updater.name(this)+" \u00B7 updates, diagnostics, log",18);
+    String vn=Updater.name(this);row(g,R.drawable.ic_info,"About and help",(vn==null?"":"Version "+vn+" \u00B7 ")+"updates, diagnostics, log",18);
   }
   private void aiPage(){
     LinearLayout c=card("Your AI");int sel=3;for(int i=0;i<Store.URLS.length;i++)if(Store.URLS[i].equals(Store.base(this)))sel=i;
@@ -454,9 +454,8 @@ public class HomeActivity extends Activity {
     text(c,"The tokens stay on this phone and only go to Vercel, Railway and GitHub. They can change your projects, so never share them. If one leaks, delete it on the website and make a new one.",12.5f,SOFT,false).setPadding(0,d(8),0,0);
   }
   private void appPage(){
-    LinearLayout c=card("App");text(c,"Wrist AI "+Updater.name(this),15,INK,false);button(c,"Check for updates",false,new Do(){public void go(){if(!Updater.repo(HomeActivity.this).isEmpty())toast("Checking\u2026");Updater.check(HomeActivity.this,true,fresh);}});
+    String vn=Updater.name(this);LinearLayout c=card("App");text(c,vn==null?"Wrist AI":"Wrist AI "+vn,15,INK,false);field(c,"Updates come from this GitHub repo","repo",Updater.repo(this),InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);button(c,"Check for updates",false,new Do(){public void go(){if(!Updater.repo(HomeActivity.this).isEmpty())toast("Checking\u2026");Updater.check(HomeActivity.this,true,fresh);}});
     c=card("Diagnostics");text(c,"Checks the phone, watch, AI link and PC. On the watch, say \u201cRun diagnostics\u201d.",13.5f,SOFT,false);button(c,"Run diagnostics",false,new Do(){public void go(){toast("Checking…");new Thread(){public void run(){final String s=Diag.run(HomeActivity.this);runOnUiThread(new Runnable(){public void run(){if(!isFinishing()&&!isDestroyed())new AlertDialog.Builder(HomeActivity.this).setTitle("Diagnostics").setMessage(s).setPositiveButton("OK",null).show();}});}}.start();}});
-    c=card("Updates");field(c,"GitHub repo, as name/repo","repo",Updater.repo(this),InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);button(c,"Check for update",false,new Do(){public void go(){Updater.check(HomeActivity.this,true,fresh);}});
     c=card("Activity log");final String log=p().getString("log","Nothing yet");
     button(c,"Copy log",true,new Do(){public void go(){((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("log","Wrist AI "+Updater.name(HomeActivity.this)+", Android "+Build.VERSION.RELEASE+", "+Build.MANUFACTURER+" "+Build.MODEL+"\n"+log));toast("Copied");}});
     button(c,"Clear log",false,new Do(){public void go(){p().edit().remove("log").commit();show(18);}});TextView t=text(c,log,11.5f,SOFT,false);t.setTypeface(Typeface.MONOSPACE);t.setPadding(0,d(10),0,0);
@@ -464,7 +463,7 @@ public class HomeActivity extends Activity {
   private void alertsPage(){
     LinearLayout c;
     c=card(null);toggle(c,"Speak alerts","Keeps a small notification so Android lets me speak in the background",p().getBoolean("hub",true),new Set(){public void to(boolean v){p().edit().putBoolean("hub",v).apply();if(v)Hub.start(HomeActivity.this);else stopService(new Intent(HomeActivity.this,Hub.class));}});
-    c=card("Calls and messages");flag(c,"Incoming calls","\u201cTJ, Ali is calling\u201d","say_calls",true);flag(c,"WhatsApp",null,"say_whatsapp",true);flag(c,"SMS",null,"say_sms",true);flag(c,"Email",null,"say_mail",true);flag(c,"Other chat apps","Telegram, Messenger, Instagram and more","say_chat",true);
+    c=card("Calls and messages");flag(c,"Incoming calls","\u201cTJ, Ali is calling\u201d","say_calls",true);flag(c,"WhatsApp",null,"say_whatsapp",true);flag(c,"SMS",null,"say_sms",true);flag(c,"Email",null,"say_mail",true);flag(c,"Other chat apps","Telegram, Messenger, Instagram and more","say_chat",true);flag(c,"Lower the ringtone while a call is announced","It goes back up after the call","softRing",true);
     c=card("Prayer times");toggle(c,"Tell me when each prayer starts","A soft bell, then \u201cTJ, it's time for Asr\u201d",p().getBoolean("azan",true),new Set(){public void to(boolean v){p().edit().putBoolean("azan",v).apply();Prayer.schedule(HomeActivity.this);}});
     button(c,"Times and settings",false,new Do(){public void go(){show(1);}});
     c=card("Weather and phone");toggle(c,"Temperature changes","Outside air where you are, 7 AM to 11 PM",p().getBoolean("temp",true),new Set(){public void to(boolean v){p().edit().putBoolean("temp",v).apply();if(v)Hub.weather(HomeActivity.this);else Hub.planWeather(HomeActivity.this);}});
@@ -472,7 +471,7 @@ public class HomeActivity extends Activity {
     flag(c,"Rain in the next 2 hours",null,"say_rain",true);flag(c,"Phone battery at 20% and 10%",null,"say_battery",true);flag(c,"Charging done or unplugged early","Fully charged (not at night), or the charger came out at 30% or less","say_charge",true);
     c=card("Rides, quiet and volume");flag(c,"Ride and delivery alerts","inDrive, Careem, Uber, Bykea, Yango, foodpanda: arrived, on the way, cancelled","say_ride",true);flag(c,"Quiet when the phone is on Do Not Disturb","Calls and ride alerts still speak","dndSync",true);flag(c,"Louder in noisy places","Uses the background noise the watch hears when you talk","noiseVol",true);
     c=card("Reading messages");flag(c,"Read the message too","People near you can hear it","readText",false);boolean hasHome=Mind.place(Store.places(this),"home")!=null;
-    toggle(c,"Only at home",hasHome?"Turns on when you reach Home and off when you leave. You can still switch it yourself.":"Save a place called Home first, on the Places tab.",p().getBoolean("readAuto",true),new Set(){public void to(boolean v){p().edit().putBoolean("readAuto",v).apply();}});flag(c,"Lower the ringtone while a call is announced","It goes back up after the call","softRing",true);
+    toggle(c,"Only at home",hasHome?"Turns on when you reach Home and off when you leave. You can still switch it yourself.":"Save a place called Home first, on the Places tab.",p().getBoolean("readAuto",true),new Set(){public void to(boolean v){p().edit().putBoolean("readAuto",v).apply();}});
     c=card("Where alerts play");final String[] w={"watch","phone","both"};int now=Arrays.asList(w).indexOf(p().getString("where","watch"));choose(c,"Calls, messages, places and weather",new String[]{"Watch only, phone stays silent","Phone only","Watch and phone"},now,new Pick(){public void at(int i){save("where",w[i]);}});
     text(c,"If the watch is not connected, you still get a notification. Prayer times have their own phone switch.",13,SOFT,false);
     c=card("Try it");button(c,"Test a temperature alert",false,new Do(){public void go(){Hub.say(HomeActivity.this,Lines.temp(18,14,Store.urdu(HomeActivity.this)),Hub.TEST);}});
