@@ -47,7 +47,7 @@ final class Recorder extends Thread {
           if(st!=Vad.WAIT)break;
         }
         if(st==Vad.WAIT)st=v.speaking()?Vad.DONE:Vad.DEAD;
-        if(st==Vad.DONE)wav=v.wav();if(skip>=0)route+=" mic ("+v.levels()+")";else route+=" mic";
+        if(st==Vad.DONE)wav=v.wav();if(v.background()>0){Vad.heard=v.background();Vad.heardAt=System.currentTimeMillis();}if(skip>=0)route+=" mic ("+v.levels()+")";else route+=" mic";
       }
     }catch(RuntimeException e){st=Vad.DEAD;route=e.getClass().getSimpleName();}
     finally{if(r!=null){try{r.stop();}catch(RuntimeException e){}r.release();}}

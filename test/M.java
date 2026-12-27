@@ -26,4 +26,14 @@ public static void main(String[] x)throws Exception{long now=System.currentTimeM
  long sun=Books.weekly(now,Calendar.SUNDAY,20*60);Calendar c=Calendar.getInstance();c.setTimeInMillis(sun);ok(sun>now&&sun-now<=7*D&&c.get(Calendar.DAY_OF_WEEK)==Calendar.SUNDAY&&c.get(Calendar.HOUR_OF_DAY)==20,"next Sunday 8 PM");
  ok(Mind.readFor("h","h","")==Boolean.FALSE&&Mind.readFor("h","","h")==Boolean.TRUE&&Mind.readFor("h","o","h")==Boolean.TRUE&&Mind.readFor("h","h","o")==Boolean.FALSE,"home switch");
  ok(Mind.readFor("h","h","h")==null&&Mind.readFor("h","o","")==null&&Mind.readFor(null,"h","")==null&&Mind.readFor("","","x")==null,"no change");
+ String[] r=Ride.alert("sinet.startup.inDriver",null,"Driver has arrived","White Alto, LEB 1234",false);ok(r!=null&&r[0].equals("arrived")&&r[1].equals("TJ, your inDrive driver has arrived. White Alto, LEB 1234"),r==null?"null":r[1]);
+ r=Ride.alert("com.careem.acma",null,"Captain accepted","On the way, 4 min away",false);ok(r!=null&&r[0].equals("coming")&&r[1].startsWith("TJ, Careem: your driver is on the way."),"careem coming");
+ r=Ride.alert("com.global.foodpanda.android",null,"Your rider is outside","",false);ok(r!=null&&r[1].equals("TJ, your foodpanda rider has arrived."),"food rider");
+ r=Ride.alert("x.y",null,"Ride cancelled","Your driver cancelled",false);ok(r==null,"unknown app");r=Ride.alert("x.y","inDrive","Your ride was canceled","",false);ok(r!=null&&r[1].equals("TJ, your inDrive ride was cancelled."),"label match and cancel");
+ ok(Ride.alert("sinet.startup.inDriver",null,"Get 30% off","Driver has arrived promo",false)==null&&Ride.alert("com.ubercab",null,"Rate your trip","",false)==null&&Ride.alert("com.ubercab",null,"Thanks for riding","",false)==null,"ads and receipts ignored");
+ ok(Ride.alert("sinet.startup.inDriver",null,"Driver has arrived","",true)[1].contains("ٹی جے"),"urdu ride");
+ ok(Mind.welcomeLine("",new ArrayList<String>(),"",-1,0,false).equals("Welcome home, TJ. No tasks left today."),"welcome empty");
+ ok(Mind.welcomeLine("Charge the watch",Arrays.asList("Pay bill","Call Ali","Gym","Read","Cook"),"9:00 PM Client call",70,2,false).equals("Welcome home, TJ. Charge the watch. 5 tasks left: Pay bill, Call Ali, Gym, 2 more. Next: 9:00 PM Client call. Rain is likely soon. 2 project problems need a look."),Mind.welcomeLine("Charge the watch",Arrays.asList("Pay bill","Call Ali","Gym","Read","Cook"),"9:00 PM Client call",70,2,false));
+ ok(Mind.welcomeLine("",Arrays.asList("x"),"",0,0,true).startsWith("گھر میں خوش آمدید"),"welcome urdu");
+ Vad.heardAt=0;ok(Vad.loudness(now)==0,"noise unknown");Vad.heard=10;Vad.heardAt=now;ok(Vad.loudness(now)==1,"quiet");Vad.heard=100;ok(Vad.loudness(now)==2,"normal");Vad.heard=800;ok(Vad.loudness(now)==3&&Vad.loudness(now+31*60000L)==0,"noisy, then stale");
  System.out.println(n+" mind checks, "+f+" failed");System.exit(f==0?0:1);}}

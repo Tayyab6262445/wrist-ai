@@ -46,8 +46,8 @@ final class Mind {
     if(ur)return "ٹی جے، "+(leave?"آپ "+place+" سے نکل رہے ہیں۔":"آپ "+place+" پہنچ گئے۔")+" یاد رکھیں: "+t+"۔";
     return "TJ, "+(leave?"you're leaving "+place+".":"you've reached "+place+".")+" Remember: "+t+".";}
   /** Called after every location update with where you were and where you are now. */
-  static void moved(Context c,String was,String now){
-    homeRead(c,was,now);
+  static void moved(Context c,String was,String now,boolean arrived){
+    homeRead(c,was,now);if(arrived&&!now.isEmpty()&&!now.equals(was))welcome(c,now);
     JSONArray a=rem(c);if(a.length()==0)return;List<JSONObject> l=new ArrayList<JSONObject>();String name="";boolean leave=false;
     if(!was.isEmpty()&&!was.equals(now)){l=take(a,was,true);leave=true;}
     List<JSONObject> in=now.isEmpty()||now.equals(was)?new ArrayList<JSONObject>():take(a,now,false);
@@ -55,6 +55,25 @@ final class Mind {
     if(!in.isEmpty())tell(c,in.get(0).optString("name"),in,false);
     if(!l.isEmpty()||!in.isEmpty())rem(c,a);
   }
+  static boolean atHome(Context c){JSONObject h=place(Store.places(c),"home");if(h==null)return false;try{return new JSONObject(Store.p(c).getString("placeState","{}")).optString("in","").equals(h.optString("id"));}catch(JSONException e){return false;}}
+  /** True when reaching this place gives the welcome-home summary instead of the plain arrival line. */
+  static boolean welcomes(Context c,JSONObject p){JSONObject h=place(Store.places(c),"home");return p!=null&&h!=null&&Store.p(c).getBoolean("homeSummary",true)&&p.optString("id").equals(h.optString("id"));}
+  /** The spoken summary when you get home. Missed calls are left out on purpose. */
+  static String welcomeLine(String note,List<String> tasks,String event,int rain,int bad,boolean ur){StringBuilder s=new StringBuilder(ur?"گھر میں خوش آمدید، ٹی جے۔":"Welcome home, TJ.");
+    if(!note.isEmpty())s.append(' ').append(note.trim()).append(note.trim().matches(".*[.!?۔]$")?"":".");
+    if(ur)s.append(tasks.isEmpty()?" آج کا کوئی کام باقی نہیں۔":" آج کے "+tasks.size()+" کام باقی ہیں: "+join(tasks,"، ")+"۔");
+    else s.append(tasks.isEmpty()?" No tasks left today.":tasks.size()==1?" One task left: "+tasks.get(0)+".":" "+tasks.size()+" tasks left: "+join(tasks,", ")+".");
+    if(!event.isEmpty())s.append(ur?" اگلا: "+event+"۔":" Next: "+event+".");
+    if(rain>=60)s.append(ur?" جلد بارش کا امکان ہے۔":" Rain is likely soon.");
+    if(bad>0)s.append(ur?" "+bad+" پروجیکٹ مسئلے دیکھنے ہیں۔":bad==1?" One project problem needs a look.":" "+bad+" project problems need a look.");
+    return s.toString();}
+  private static String join(List<String> l,String sep){StringBuilder s=new StringBuilder();for(int i=0;i<Math.min(3,l.size());i++)s.append(i==0?"":sep).append(l.get(i));if(l.size()>3)s.append(sep).append(l.size()-3).append(" more");return s.toString();}
+  private static void welcome(Context c,String placeId){JSONObject p=null;JSONArray ps=Store.places(c);for(int i=0;i<ps.length();i++)if(ps.optJSONObject(i).optString("id").equals(placeId))p=ps.optJSONObject(i);if(!welcomes(c,p))return;
+    long t=System.currentTimeMillis();if(t-Store.p(c).getLong("welcomeAt",0)<2*3600000L)return;Store.p(c).edit().putLong("welcomeAt",t).apply();
+    List<String> tasks=new ArrayList<String>();for(JSONObject o:Books.open(Day.tasks(c),Books.ymd(t)))tasks.add(o.optString("text"));
+    List<String> ev=new ArrayList<String>();try{ev=Day.lines(c,t,Books.at(t,1,0));}catch(RuntimeException e){}
+    int rain=Math.round(Store.p(c).getFloat("rainNow",-1)),bad=Cloud.on(c)?Store.p(c).getInt("cloudBad",0):0;boolean ur=Store.urdu(c);
+    String s=welcomeLine(p.optString("note"),tasks,ev.isEmpty()?"":ev.get(0),rain,bad,ur);Store.log(c,"Welcome home summary");Hub.note(c,"answers",52,welcomeLine(p.optString("note"),tasks,ev.isEmpty()?"":ev.get(0),rain,bad,false),null);Hub.say(c,s,Hub.PLACE);}
   /** Reading messages aloud: TRUE on reaching home, FALSE on leaving it, null for no change. */
   static Boolean readFor(String home,String was,String now){if(home==null||home.isEmpty())return null;if(home.equals(now)&&!home.equals(was))return Boolean.TRUE;if(home.equals(was)&&!home.equals(now))return Boolean.FALSE;return null;}
   /** The "Only at home" switch: message text is read out at home and kept private outside. The owner can still flip it by hand. */

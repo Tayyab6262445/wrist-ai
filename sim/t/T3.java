@@ -108,4 +108,30 @@ class T3{
   ck(Store.p(World.app).getInt("cloudBad",0)==1,"only the failed run counts as a problem");
   World.ui(()->Cloud.check(World.app,null));World.vsleep(6000);ck(logCount("Project alert: GitHub Actions failed")==1,"told once");
   ghRepos="[]";ghRuns="{\"workflow_runs\":[]}";ghNotes="[]";Store.p(World.app).edit().remove("githubToken").commit();Cloud.githubApi="https://api.github.com";}
+
+ static void vol(int tenths){World.ui(()->{android.media.AudioManager m=(android.media.AudioManager)World.app.getSystemService(Context.AUDIO_SERVICE);m.setStreamVolume(3,m.getStreamMaxVolume(3)*tenths/10,0);});}
+ static void quietHub(){Store.p(World.app).edit().putBoolean("temp",false).putBoolean("say_rain",false).putBoolean("say_battery",false).commit();hub();World.until(5000,()->World.playing.isEmpty());World.vsleep(1500);}
+ static void t39_ride_dnd_noise(){quietHub();
+  post("sinet.startup.inDriver","r1",note("Driver has arrived","White Suzuki Alto, LEB 1234","status"));ck(hear("TJ, your inDrive driver has arrived. White Suzuki Alto, LEB 1234",15000),"inDrive arrival spoken");
+  post("sinet.startup.inDriver","r2",note("Driver has arrived","White Suzuki Alto, LEB 1234","status"));World.vsleep(3000);ck(logCount("Ride alert: arrived")==1,"told once");
+  post("sinet.startup.inDriver","r3",note("50% off your next ride","Use promo code SAVE","promo"));World.vsleep(2000);ck(logCount("Ride alert")==1,"ads ignored");
+  android.app.NotificationManager.filter=2;post("com.whatsapp","d1",chat("Ali","salam",null,null));ck(lg("Do Not Disturb, message alert not spoken",5000),"Do Not Disturb keeps the watch quiet");
+  post("com.careem.acma","r4",note("Captain is on the way","Toyota Corolla, 3 min away","status"));ck(hear("TJ, Careem: your driver is on the way. Toyota Corolla, 3 min away",15000),"ride alerts still speak on Do Not Disturb");
+  android.app.NotificationManager.filter=1;World.vsleep(2000);
+  vol(5);Vad.heard=500;Vad.heardAt=System.currentTimeMillis();World.ui(()->Hub.say(World.app,"Loud test.",Hub.INFO));ck(lg("Noisy place, alert louder",15000),"louder in a noisy place");ck(hear("Loud test.",15000),"spoken");
+  World.vsleep(3000);vol(7);Vad.heard=10;World.ui(()->Hub.say(World.app,"Quiet test.",Hub.INFO));ck(lg("Quiet place, alert softer",15000),"softer in a quiet place");ck(hear("Quiet test.",15000),"spoken softly");World.vsleep(2000);Vad.heardAt=0;
+  Store.p(World.app).edit().putBoolean("say_ride",false).commit();post("com.ubercab","r5",note("Your driver has arrived","Black Civic","status"));World.vsleep(2500);ck(!saw("Uber driver"),"ride alerts can be switched off");}
+ static void t34_find_away_welcome(){quietHub();
+  World.ui(()->Hub.find(World.app));ck(lg("Ringing the watch",5000)&&Hub.finding(),"watch rings");World.vsleep(4000);World.ui(()->Hub.find(World.app));ck(!Hub.finding()&&lg("Watch ringing stopped",3000),"second tap stops it");
+  World.ui(()->Hub.find(World.app));ck(World.until(45000,()->!Hub.finding()),"stops by itself after 30 seconds");
+  World.ui(()->Hub.say(World.app,"After the beeps.",Hub.INFO));ck(hear("After the beeps.",15000),"alerts carry on afterwards");
+  World.a2dp=false;World.watch=false;World.ui(()->Hub.find(World.app));ck(lg("Find my watch: the watch is not connected",3000)&&!Hub.finding(),"says when the watch is not connected");
+  World.ui(()->Hub.me.watchGone());World.vsleep(500);ck(World.notes.containsKey(56),"phone tells you the watch was left behind");
+  World.notes.remove(56);World.ui(()->Hub.me.watchGone());World.vsleep(300);ck(!World.notes.containsKey(56),"not again within 30 minutes");
+  World.a2dp=true;World.watch=true;World.vsleep(1000);
+  Store.p(World.app).edit().putString("tasks","[{\"id\":1,\"text\":\"Pay bill\",\"day\":\""+Day.today()+"\",\"done\":false,\"said\":"+System.currentTimeMillis()+"}]").remove("awayAt").commit();
+  World.lastLoc=new Location(30.15,71.52,20);World.ui(()->Store.savePlace(World.app,"Home","Charge the watch"));World.vsleep(500);
+  World.a2dp=false;World.watch=false;World.ui(()->Hub.me.watchGone());World.vsleep(300);ck(!World.notes.containsKey(56),"no left-behind alert at home");World.a2dp=true;World.watch=true;
+  loc(30.17,71.52,0);World.vsleep(1500);loc(30.15,71.52,0);ck(hear("Welcome home, TJ. Charge the watch. One task left: Pay bill.",15000),"welcome-home summary");World.vsleep(2000);ck(!saw("You've reached Home"),"replaces the plain arrival line");
+  loc(30.17,71.52,0);World.vsleep(1500);loc(30.15,71.52,0);World.vsleep(3000);ck(logCount("Welcome home summary")==1,"once in two hours");}
 }

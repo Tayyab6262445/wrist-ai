@@ -13,6 +13,11 @@ final class Vad {
   boolean speaking(){return on;}
   private final double[] win=new double[75];private int wn;private double smooth,top,lo=1e9,hi;
   /** Numbers for the log: background level and voice level. */
+  /** The background noise heard in the last voice session, for louder alerts in noisy places. */
+  static volatile double heard=-1;static volatile long heardAt;
+  double background(){return floor;}
+  /** 0 not known or older than 30 minutes, 1 quiet, 2 normal, 3 noisy. */
+  static int loudness(long now){if(heardAt==0||now-heardAt>30*60000L||heard<0)return 0;return heard<=30?1:heard>=300?3:2;}
   String levels(){return "background "+Math.round(floor)+", voice "+Math.round(top);}
   int feed(short[] f){
     double sum=0;for(short v:f){sum+=(double)v*v;peak=Math.max(peak,Math.abs((int)v));}

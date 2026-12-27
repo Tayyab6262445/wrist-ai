@@ -21,6 +21,9 @@ public class Ears extends NotificationListenerService {
   private static String str(Bundle b,String k){CharSequence c=b.getCharSequence(k);return c==null?"":c.toString();}
   private void look(StatusBarNotification s){
     String pkg=s.getPackageName();Notification n=s.getNotification();if(n==null||n.extras==null||pkg.equals(getPackageName()))return;
+    if(Ride.app(pkg,null)!=null||Lines.kind(pkg,n.category).isEmpty()){String[] r=Ride.alert(pkg,Ride.app(pkg,null)!=null?null:app(pkg),Lines.clean(str(n.extras,"android.title")),Lines.clean(str(n.extras,"android.text")),Store.urdu(this));
+      if(r!=null){if(!Store.p(this).getBoolean("say_ride",true))return;String k="ride|"+pkg+"|"+r[0];Long b=last.get(k);long t=System.currentTimeMillis();if(b!=null&&t-b<10*60000L)return;last.put(k,t);Store.log(this,"Ride alert: "+r[0]);Hub.say(this,r[1],Hub.RIDE);return;}
+      if(Ride.app(pkg,null)!=null)return;}
     String kind=Lines.kind(pkg,n.category);if(kind.isEmpty())return;Bundle x=n.extras;String app=app(pkg);boolean ur=Store.urdu(this);
     if(kind.equals("calls")){
       int type=x.getInt("android.callType",0);boolean in=type==1||type==0&&n.fullScreenIntent!=null;

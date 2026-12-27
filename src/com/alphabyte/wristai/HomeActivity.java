@@ -104,6 +104,7 @@ public class HomeActivity extends Activity {
     LinearLayout qa=new LinearLayout(this);qa.setPadding(0,0,0,d(6));
     quick(qa,R.drawable.ic_mic,"Talk",new Do(){public void go(){startActivity(new Intent(HomeActivity.this,VoiceActivity.class).setAction("test"));}});
     quick(qa,R.drawable.ic_headset,"Briefing",new Do(){public void go(){toast("Getting it ready");Day.briefNow(HomeActivity.this);}});
+    quick(qa,R.drawable.ic_watch,"Find watch",new Do(){public void go(){boolean on=Hub.finding();Hub.start(HomeActivity.this);Hub.find(HomeActivity.this);toast(on?"Stopped":"Ringing your watch for 30 seconds. Tap again to stop.");}});
     quick(qa,R.drawable.ic_add,"Add task",new Do(){public void go(){task(Day.tasks(HomeActivity.this),null);}});
     quick(qa,R.drawable.ic_pin,"Save place",new Do(){public void go(){edit(null);}});
     page.addView(qa,-1,-2);
@@ -127,6 +128,7 @@ public class HomeActivity extends Activity {
     toggle(c,"Temperature changes","Outside air where you are, 7 AM to 11 PM",p().getBoolean("temp",true),new Set(){public void to(boolean v){p().edit().putBoolean("temp",v).apply();if(v)Hub.weather(HomeActivity.this);else Hub.planWeather(HomeActivity.this);}});
     final int[] st={2,3,5};int si=p().getInt("tempStep",3);choose(c,"Speak when it changes by",new String[]{"2 degrees","3 degrees","5 degrees"},si==2?0:si==5?2:1,new Pick(){public void at(int i){p().edit().putInt("tempStep",st[i]).apply();}});
     flag(c,"Rain in the next 2 hours",null,"say_rain",true);flag(c,"Phone battery at 20% and 10%",null,"say_battery",true);
+    flag(c,"Ride and delivery alerts","inDrive, Careem, Uber, Bykea, Yango, foodpanda: arrived, on the way, cancelled","say_ride",true);flag(c,"Quiet when the phone is on Do Not Disturb","Calls and ride alerts still speak","dndSync",true);flag(c,"Louder in noisy places","Uses the background noise the watch hears when you talk","noiseVol",true);
     flag(c,"Read the message too","People near you can hear it","readText",false);boolean hasHome=Mind.place(Store.places(this),"home")!=null;
     toggle(c,"Only at home",hasHome?"Turns on when you reach Home and off when you leave. You can still switch it yourself.":"Save a place called Home first, on the Places tab.",p().getBoolean("readAuto",true),new Set(){public void to(boolean v){p().edit().putBoolean("readAuto",v).apply();}});flag(c,"Lower the ringtone while a call is announced","It goes back up after the call","softRing",true);
     button(c,"Test a temperature alert",false,new Do(){public void go(){Hub.say(HomeActivity.this,Lines.temp(18,14,Store.urdu(HomeActivity.this)),Hub.TEST);}});
@@ -327,7 +329,7 @@ public class HomeActivity extends Activity {
     c=card("Place reminders");text(c,"Spoken once when you leave or reach a saved place. Or say \u201cRemind me to take the charger when I leave home\u201d.",13.5f,SOFT,false);final JSONArray pr=Mind.rem(this);
     for(int i=0;i<pr.length();i++){final JSONObject o=pr.optJSONObject(i);line(c,o.optString("text"),(o.optBoolean("leave")?"When I leave ":"When I reach ")+o.optString("name"),new Do(){public void go(){for(int k=0;k<pr.length();k++)if(pr.optJSONObject(k)==o){pr.remove(k);break;}Mind.rem(HomeActivity.this,pr);show(2);}});}
     button(c,"Add a place reminder",pr.length()==0,new Do(){public void go(){placeRem();}});
-    c=card("Alerts");flag(c,"Speak when I arrive","And read your reminder for that place","places",true);flag(c,"Ask me about new places","After about 10 minutes in one spot, once per place","askNew",true);
+    c=card("Alerts");flag(c,"Speak when I arrive","And read your reminder for that place","places",true);flag(c,"Ask me about new places","After about 10 minutes in one spot, once per place","askNew",true);flag(c,"Welcome-home summary","Tasks left, next event, rain and project problems when you reach Home","homeSummary",true);flag(c,"Tell me if I leave my watch behind","A phone notification when the watch disconnects away from Home","leftBehind",true);
     final JSONArray a=Store.places(this);c=card("Saved places");if(a.length()==0)text(c,"None yet. Name your home first, then your office.",14.5f,SOFT,false);
     for(int i=0;i<a.length();i++){final JSONObject o=a.optJSONObject(i);LinearLayout r=new LinearLayout(this);r.setOrientation(LinearLayout.VERTICAL);r.setPadding(d(12),d(10),d(12),d(10));r.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30FFFFFF),box(ROW,16),null));text(r,o.optString("name"),16,INK,true);text(r,o.optString("note").isEmpty()?"No reminder. Tap to add one.":"\u201c"+o.optString("note")+"\u201d",13.5f,SOFT,false);r.setOnClickListener(new View.OnClickListener(){public void onClick(View v){edit(o);}});LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(-1,-2);l.topMargin=d(8);c.addView(r,l);}
   }

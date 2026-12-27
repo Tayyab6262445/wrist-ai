@@ -5,7 +5,7 @@ import android.app.*;import android.content.*;import android.location.*;import a
  * Android 17 mutes background sound unless a foreground service like this one is running.
  */
 public class Hub extends Service implements TextToSpeech.OnInitListener,LocationListener {
-  static final int CALL=0,AZAN=1,PLACE=2,MESSAGE=3,TEST=4,WEATHER=5,TASK=6,INFO=7,BODY=8,HEART=9;private static final int[] RANK={0,2,3,4,5,6,8,9,7,1};static Hub me;
+  static final int CALL=0,AZAN=1,PLACE=2,MESSAGE=3,TEST=4,WEATHER=5,TASK=6,INFO=7,BODY=8,HEART=9,RIDE=10;private static final int[] RANK={0,2,3,4,5,6,8,9,7,1,1};static Hub me;
   private static final class Item{String text;int kind;long at=SystemClock.elapsedRealtime();}
   private final Handler h=new Handler(Looper.getMainLooper());private final List<Item> q=new ArrayList<Item>();private Item now;private int run;private boolean second,bellOnly;
   private TextToSpeech tts;private boolean ready;private Link link;private MediaPlayer mp;private AudioManager am;private LocationManager lm;private String ringText="";private int ringCount;private boolean locOn;private PowerManager.WakeLock wake;private Guard guard;
@@ -25,8 +25,8 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
   static Notification build(Context c,String ch,String text,Class<?> open,boolean ongoing){return builder(c,ch,text,open,ongoing?0:text.contains("place")?2:0).setAutoCancel(!ongoing).setOngoing(ongoing).build();}
   static Notification.Builder builder(Context c,String ch,String text,Class<?> open,int tab){
     Notification.Builder b;try{
-      if(Build.VERSION.SDK_INT>=26){Class<?> k=Class.forName("android.app.NotificationChannel");String nm=ch.equals("status")?"Running":ch.equals("azan")?"Prayer times":"Answers and places";
-        Object o=k.getConstructor(String.class,CharSequence.class,int.class).newInstance(ch,nm,ch.equals("status")?2:3);k.getMethod("setSound",Uri.class,AudioAttributes.class).invoke(o,null,null);
+      if(Build.VERSION.SDK_INT>=26){Class<?> k=Class.forName("android.app.NotificationChannel");String nm=ch.equals("status")?"Running":ch.equals("azan")?"Prayer times":ch.equals("away")?"Watch left behind":"Answers and places";
+        Object o=k.getConstructor(String.class,CharSequence.class,int.class).newInstance(ch,nm,ch.equals("status")?2:ch.equals("away")?4:3);if(!ch.equals("away"))k.getMethod("setSound",Uri.class,AudioAttributes.class).invoke(o,null,null);
         NotificationManager.class.getMethod("createNotificationChannel",k).invoke(c.getSystemService(NOTIFICATION_SERVICE),o);b=Notification.Builder.class.getConstructor(Context.class,String.class).newInstance(c,ch);}
       else b=new Notification.Builder(c);
     }catch(Exception e){b=new Notification.Builder(c);}
@@ -40,24 +40,27 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
   @Override public void onCreate(){super.onCreate();me=this;
     try{startForeground(9,build(this,"status","Ready to speak calls, messages, azan and places",HomeActivity.class,true));}catch(RuntimeException e){Store.log(this,"Android did not allow the background service. Open the app once.");stopSelf();}
     wake=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"wristai:alert");wake.setReferenceCounted(false);
-    am=(AudioManager)getSystemService(AUDIO_SERVICE);lm=(LocationManager)getSystemService(LOCATION_SERVICE);restoreRing();tts=new TextToSpeech(this,this);Prayer.schedule(this);watchPlaces();weather(this);Day.plan(this);registerReceiver(power,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));pollPc();Cloud.plan(this);Store.log(this,"Background service started");guard=new Guard(this);}
+    am=(AudioManager)getSystemService(AUDIO_SERVICE);lm=(LocationManager)getSystemService(LOCATION_SERVICE);restoreRing();tts=new TextToSpeech(this,this);Prayer.schedule(this);watchPlaces();weather(this);Day.plan(this);registerReceiver(power,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));pollPc();Cloud.plan(this);watchDevices();Store.log(this,"Background service started");guard=new Guard(this);}
   @Override public int onStartCommand(Intent i,int f,int id){
-    if(i!=null&&i.hasExtra("text"))add(i.getStringExtra("text"),i.getIntExtra("kind",MESSAGE));if(i!=null&&i.hasExtra("ring"))ring(i.getStringExtra("ring"));if(i!=null&&i.hasExtra("siren"))alarm(i.getStringExtra("siren"));
+    if(i!=null&&i.hasExtra("text"))add(i.getStringExtra("text"),i.getIntExtra("kind",MESSAGE));if(i!=null&&i.hasExtra("ring"))ring(i.getStringExtra("ring"));if(i!=null&&i.hasExtra("siren"))alarm(i.getStringExtra("siren"));if(i!=null&&i.getBooleanExtra("find",false))findToggle();
     watchPlaces();if(guard!=null)guard.sense();return Store.p(this).getBoolean("hub",true)?START_STICKY:START_NOT_STICKY;}
-  @Override public void onDestroy(){me=null;h.removeCallbacks(sirenTick);if(sm!=null){sm.release();sm=null;}if(guard!=null){guard.stop();guard=null;}cancel(false);restoreRing();try{unregisterReceiver(power);}catch(RuntimeException e){}h.removeCallbacksAndMessages(null);if(tts!=null)tts.shutdown();try{lm.removeUpdates(this);}catch(RuntimeException e){}if(wake!=null&&wake.isHeld())wake.release();super.onDestroy();}
+  @Override public void onDestroy(){me=null;h.removeCallbacks(sirenTick);findStop();h.removeCallbacks(away);if(devices!=null)try{am.unregisterAudioDeviceCallback((AudioDeviceCallback)devices);}catch(Throwable e){}if(sm!=null){sm.release();sm=null;}if(guard!=null){guard.stop();guard=null;}cancel(false);restoreRing();try{unregisterReceiver(power);}catch(RuntimeException e){}h.removeCallbacksAndMessages(null);if(tts!=null)tts.shutdown();try{lm.removeUpdates(this);}catch(RuntimeException e){}if(wake!=null&&wake.isHeld())wake.release();super.onDestroy();}
 
   // ---- speaking queue
   public void onInit(int s){if(s!=TextToSpeech.SUCCESS){Store.log(this,"Text to speech failed");return;}ready=true;
     tts.setOnUtteranceProgressListener(new UtteranceProgressListener(){public void onStart(String i){}
       public void onDone(final String i){h.post(new Runnable(){public void run(){if(now!=null&&i.equals("a"+run))route();}});}
       public void onError(final String i){h.post(new Runnable(){public void run(){if(now!=null&&i.equals("a"+run)){Store.log(Hub.this,"Voice failed for an alert");done();}}});}});next();}
+  /** The phone is on Do Not Disturb. */
+  static boolean dnd(Context c){try{return ((NotificationManager)c.getSystemService(NOTIFICATION_SERVICE)).getCurrentInterruptionFilter()>1;}catch(RuntimeException e){return false;}}
   private void add(String t,int kind){Item x=new Item();x.text=t;x.kind=kind;
+    if(kind!=CALL&&kind!=RIDE&&kind!=TEST&&Store.p(this).getBoolean("dndSync",true)&&dnd(this)){Store.log(this,"Phone is on Do Not Disturb, "+KIND[kind].toLowerCase(Locale.ROOT)+" alert not spoken");return;}
     if(kind==MESSAGE){int m=0;for(Item y:q)if(y.kind==MESSAGE)m++;if(m>=4){Store.log(this,"Too many messages at once, skipped one");return;}}
     q.add(x);wake.acquire(150000);next();}
   private final Runnable retry=new Runnable(){public void run(){next();}};
   private void next(){
     h.removeCallbacks(retry);if(now!=null||!ready)return;
-    if(sm!=null){h.postDelayed(retry,3000);return;}
+    if(sm!=null||fm!=null){h.postDelayed(retry,3000);return;}
     if(q.isEmpty()){if(wake.isHeld()&&ringText.isEmpty())wake.release();if(!Store.p(this).getBoolean("hub",true)&&ringText.isEmpty())stopSelf();return;}
     int mode=am.getMode();boolean busy=VoiceActivity.active||mode==AudioManager.MODE_IN_CALL||mode==AudioManager.MODE_IN_COMMUNICATION;long t=SystemClock.elapsedRealtime();
     Item b=null;for(Iterator<Item> it=q.iterator();it.hasNext();){Item x=it.next();if(t-x.at>(x.kind==CALL?8000:x.kind==AZAN?8*60000:x.kind==TASK||x.kind==INFO?20*60000:x.kind==HEART?6*60000:3*60000)){it.remove();continue;}if(b==null||RANK[x.kind]<RANK[b.kind])b=x;}
@@ -91,7 +94,7 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
     if(now.kind==TEST)Toast.makeText(this,"The watch did not open its speaker. Is it connected for calls?",Toast.LENGTH_LONG).show();
     done();
   }
-  private static final String[] KIND={"Call","Azan","Place","Message","Test","Weather","Task","Info","Body","Heart"};
+  private static final String[] KIND={"Call","Azan","Place","Message","Test","Weather","Task","Info","Body","Heart","Ride"};
   private void play(final boolean w){
     if(!w&&link!=null){link.close();link=null;}
     final AudioDeviceInfo a2dp=w||second||Store.p(this).getString("where","watch").equals("phone")?null:media();
@@ -107,11 +110,15 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
       final MediaPlayer m=new MediaPlayer();mp=m;m.setAudioAttributes(new AudioAttributes.Builder().setUsage(w?AudioAttributes.USAGE_VOICE_COMMUNICATION:to!=null?AudioAttributes.USAGE_MEDIA:AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
       FileInputStream in=new FileInputStream(f);try{m.setDataSource(in.getFD());m.prepare();}finally{in.close();}
       AudioDeviceInfo o=w&&link!=null?link.output():to;if(o!=null)try{MediaPlayer.class.getMethod("setPreferredDevice",AudioDeviceInfo.class).invoke(m,o);}catch(Exception e){}
-      m.setOnCompletionListener(new MediaPlayer.OnCompletionListener(){public void onCompletion(MediaPlayer x){x.release();if(mp==x)mp=null;if(run==my&&now!=null)then.run();}});if(to!=null&&!ducked){ducked=true;am.requestAudioFocus(null,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);}m.start();
+      m.setOnCompletionListener(new MediaPlayer.OnCompletionListener(){public void onCompletion(MediaPlayer x){x.release();if(mp==x)mp=null;if(run==my&&now!=null)then.run();}});if(to!=null)noiseVolume();if(to!=null&&!ducked){ducked=true;am.requestAudioFocus(null,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);}m.start();
     }catch(Exception e){Store.log(this,"Alert sound failed: "+e.getClass().getSimpleName());if(mp!=null){mp.release();mp=null;}done();}
   }
-  private boolean ducked;
-  private void stopSound(){if(ducked){ducked=false;am.abandonAudioFocus(null);}if(mp!=null){mp.release();mp=null;}if(link!=null){link.close();link=null;}}
+  private boolean ducked;private int musicWas=-1;
+  /** Louder in a noisy place, softer in a quiet one, from the noise the watch heard when you last talked. */
+  private void noiseVolume(){if(musicWas>=0||!Store.p(this).getBoolean("noiseVol",true))return;int lv=Vad.loudness(System.currentTimeMillis());if(lv!=1&&lv!=3)return;
+    try{int max=am.getStreamMaxVolume(AudioManager.STREAM_MUSIC),v=am.getStreamVolume(AudioManager.STREAM_MUSIC),want=lv==3?Math.max(v,max*95/100):Math.min(v,max*45/100);if(want==v)return;musicWas=v;am.setStreamVolume(AudioManager.STREAM_MUSIC,want,0);Store.log(this,lv==3?"Noisy place, alert louder":"Quiet place, alert softer");}catch(RuntimeException e){}}
+  private void noiseBack(){if(musicWas>=0){try{am.setStreamVolume(AudioManager.STREAM_MUSIC,musicWas,0);}catch(RuntimeException e){}musicWas=-1;}}
+  private void stopSound(){noiseBack();if(ducked){ducked=false;am.abandonAudioFocus(null);}if(mp!=null){mp.release();mp=null;}if(link!=null){link.close();link=null;}}
   private void done(){final Item x=now;now=null;run++;stopSound();
     if(x!=null&&x.kind==CALL&&!ringText.isEmpty()&&++ringCount<5)h.postDelayed(new Runnable(){public void run(){if(!ringText.isEmpty())add(ringText,CALL);}},3500);
     h.postDelayed(retry,600);}
@@ -120,6 +127,27 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
   // ---- project alarm: a minute of beeps that no tap, voice session or button stops. Only a real phone call stops it.
   static void siren(Context c,String t){if(me!=null)me.alarm(t);else go(c,new Intent(c,Hub.class).putExtra("siren",t));}
   static boolean sirenOn(){return me!=null&&me.sm!=null;}
+  /** Find my watch: a loud beep on the watch speaker for 30 seconds. Calling it again stops it. */
+  static void find(Context c){if(me!=null)me.findToggle();else go(c,new Intent(c,Hub.class).putExtra("find",true));}
+  static boolean finding(){return me!=null&&me.fm!=null;}
+  private MediaPlayer fm;private int findVol=-1;
+  private final Runnable findEnd=new Runnable(){public void run(){findStop();}};
+  private void findToggle(){if(fm!=null){findStop();return;}if(sm!=null)return;AudioDeviceInfo to=media();
+    if(to==null){Store.log(this,"Find my watch: the watch is not connected");Toast.makeText(this,"Your watch is not connected to the phone",Toast.LENGTH_LONG).show();return;}
+    cancel(true);try{File f=new File(getCacheDir(),"find.wav");if(!f.exists()){FileOutputStream o=new FileOutputStream(f);o.write(Cloud.beep());o.close();}
+      MediaPlayer m=new MediaPlayer();m.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+      FileInputStream in=new FileInputStream(f);try{m.setDataSource(in.getFD());m.prepare();}finally{in.close();}try{MediaPlayer.class.getMethod("setPreferredDevice",AudioDeviceInfo.class).invoke(m,to);}catch(Exception e){}
+      int max=am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);findVol=am.getStreamVolume(AudioManager.STREAM_MUSIC);am.setStreamVolume(AudioManager.STREAM_MUSIC,max,0);
+      m.setLooping(true);m.start();fm=m;wake.acquire(40000);Store.log(this,"Ringing the watch");h.postDelayed(findEnd,30000);
+    }catch(Exception e){Store.log(this,"Find my watch failed: "+e.getClass().getSimpleName());findStop();}}
+  private void findStop(){h.removeCallbacks(findEnd);boolean was=fm!=null;if(fm!=null){try{fm.stop();}catch(RuntimeException e){}fm.release();fm=null;}if(findVol>=0){try{am.setStreamVolume(AudioManager.STREAM_MUSIC,findVol,0);}catch(RuntimeException e){}findVol=-1;}if(was){Store.log(this,"Watch ringing stopped");h.postDelayed(retry,600);}}
+  /** The watch's sound went away: if it is still gone after 90 seconds and you are not at home, the phone tells you. */
+  private final Runnable away=new Runnable(){public void run(){watchGone();}};
+  void watchGone(){SharedPreferences p=Store.p(this);if(!p.getBoolean("leftBehind",true)||watchNear(this)||Mind.atHome(this))return;long t=System.currentTimeMillis();if(t-p.getLong("awayAt",0)<30*60000L)return;
+    p.edit().putLong("awayAt",t).apply();Store.log(this,"Watch disconnected away from home");try{((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).notify(56,build(this,"away","Your watch disconnected. Did you leave it behind?",HomeActivity.class,false));}catch(RuntimeException e){}}
+  private Object devices;
+  private void watchDevices(){try{devices=new AudioDeviceCallback(){public void onAudioDevicesRemoved(AudioDeviceInfo[] r){for(AudioDeviceInfo d:r)if(d.getType()==AudioDeviceInfo.TYPE_BLUETOOTH_A2DP||d.getType()==Link.SCO){h.removeCallbacks(away);h.postDelayed(away,90000);return;}}};
+    am.registerAudioDeviceCallback((AudioDeviceCallback)devices,h);}catch(Throwable e){devices=null;}}
   private MediaPlayer sm;private final List<String> sirenSay=new ArrayList<String>();private long sirenEnd;private int volWas=-1,volStream;
   private void alarm(String t){
     sirenSay.add(t);if(sm!=null)return;if(now!=null)cancel(true);wake.acquire(90000);
@@ -141,7 +169,7 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
     for(String s:sirenSay)add(s,INFO);sirenSay.clear();h.postDelayed(retry,600);}
 
   // ---- ringing calls
-  private void ring(String t){ringText=t;ringCount=0;if(now!=null)cancel(true);add(t,CALL);h.removeCallbacks(ringOver);h.postDelayed(ringOver,60000);}
+  private void ring(String t){findStop();ringText=t;ringCount=0;if(now!=null)cancel(true);add(t,CALL);h.removeCallbacks(ringOver);h.postDelayed(ringOver,60000);}
   private final Runnable ringOver=new Runnable(){public void run(){ringEnd();}};
   private void ringEnd(){h.removeCallbacks(ringOver);ringText="";for(Iterator<Item> i=q.iterator();i.hasNext();)if(i.next().kind==CALL)i.remove();if(now!=null&&now.kind==CALL)cancel(false);restoreRing();h.postDelayed(retry,1000);}
   private void lowerRing(){if(!Store.p(this).getBoolean("softRing",true)||Store.p(this).contains("ringWas"))return;try{int v=am.getStreamVolume(AudioManager.STREAM_RING);if(v>1){Store.p(this).edit().putInt("ringWas",v).commit();am.setStreamVolume(AudioManager.STREAM_RING,1,0);}}catch(RuntimeException e){}}
@@ -188,8 +216,8 @@ public class Hub extends Service implements TextToSpeech.OnInitListener,Location
     Store.location(this,l);if(!Store.p(this).getBoolean("places",true)||l.hasAccuracy()&&l.getAccuracy()>250)return;
     try{
       PlaceLogic g=new PlaceLogic(Store.p(this).getString("placeState","{}"));String was=g.s.optString("in","");int e=g.update(Store.places(this),l.getLatitude(),l.getLongitude(),l.hasAccuracy()?l.getAccuracy():100,System.currentTimeMillis());
-      Store.p(this).edit().putString("placeState",g.s.toString()).apply();Guard.moved(this,g.s.optString("in",""));Mind.moved(this,was,g.s.optString("in",""));
-      if(e==PlaceLogic.ARRIVED){String n=g.place.optString("name"),t=g.place.optString("note");note(this,"answers",52,"You've reached "+n+". "+t,null);say(this,Lines.arrived(n,t,Store.urdu(this)),PLACE);}
+      Store.p(this).edit().putString("placeState",g.s.toString()).apply();Guard.moved(this,g.s.optString("in",""));Mind.moved(this,was,g.s.optString("in",""),e==PlaceLogic.ARRIVED);
+      if(e==PlaceLogic.ARRIVED&&Mind.welcomes(this,g.place)){}else if(e==PlaceLogic.ARRIVED){String n=g.place.optString("name"),t=g.place.optString("note");note(this,"answers",52,"You've reached "+n+". "+t,null);say(this,Lines.arrived(n,t,Store.urdu(this)),PLACE);}
       else if(e==PlaceLogic.NEW&&Store.p(this).getBoolean("askNew",true)){Store.p(this).edit().putLong("askAt",System.currentTimeMillis()).putFloat("askLat",(float)l.getLatitude()).putFloat("askLon",(float)l.getLongitude()).apply();
         note(this,"answers",53,"New place. Tap to give it a name.",HomeActivity.class);say(this,Lines.newPlace(Store.urdu(this)),PLACE);}
     }catch(JSONException e){}

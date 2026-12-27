@@ -148,7 +148,11 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
   // ---- understanding. A job may start while you pause; it is dropped if you go on talking.
   private Job job;private int early;
   private void thinking(){busy=true;talking=false;status.setText("Thinking");orb.mode(OrbView.THINK);h.removeCallbacks(tick);h.postDelayed(tick,3200);h.removeCallbacks(fillStart);h.removeCallbacks(fillStill);h.postDelayed(fillStart,250);h.postDelayed(fillStill,7000);}
-  private void process(String text,String wav){
+  private int callWas=-1;
+  /** In a noisy place the answers get louder for the rest of this session. */
+  private void louder(){if(callWas>=0||!Store.p(this).getBoolean("noiseVol",true)||Vad.loudness(System.currentTimeMillis())!=3)return;
+    try{int max=am.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL),v=am.getStreamVolume(AudioManager.STREAM_VOICE_CALL);if(v<max*9/10){callWas=v;am.setStreamVolume(AudioManager.STREAM_VOICE_CALL,max*9/10,0);log("Noisy place, answers louder");}}catch(RuntimeException e){}}
+  private void process(String text,String wav){louder();
     thinking();
     if(text!=null){said.setText(text);if(askCall.isEmpty()){Brain.Reply q=quick(text);if(q!=null){act(q);return;}}}
     if(!Store.ready(this)){say("Open Wrist AI on your phone and add your AI key first.",true);return;}
@@ -406,7 +410,7 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
   @Override protected void onStop(){super.onStop();if(skipped||isChangingConfigurations()||isFinishing())return;hidden=true;
     h.postDelayed(new Runnable(){public void run(){if(hidden&&!busy&&ring==null&&!dead)finish();}},2500);}
   @Override protected void onDestroy(){
-    dead=true;sos=false;if(!skipped)active=false;if(open==this)open=null;h.removeCallbacksAndMessages(null);if(player!=null)player.release();stopFill();if(rec!=null)rec.cancel();if(sr!=null)sr.destroy();if(tts!=null){tts.stop();tts.shutdown();}if(ring!=null)ring.stop();if(link!=null)link.close();
+    dead=true;sos=false;if(!skipped)active=false;if(callWas>=0&&am!=null){try{am.setStreamVolume(AudioManager.STREAM_VOICE_CALL,callWas,0);}catch(RuntimeException e){}callWas=-1;}if(open==this)open=null;h.removeCallbacksAndMessages(null);if(player!=null)player.release();stopFill();if(rec!=null)rec.cancel();if(sr!=null)sr.destroy();if(tts!=null){tts.stop();tts.shutdown();}if(ring!=null)ring.stop();if(link!=null)link.close();
     if(!hush&&lastReply.length()>45&&Store.notify(this))post(lastReply);
     super.onDestroy();
   }
