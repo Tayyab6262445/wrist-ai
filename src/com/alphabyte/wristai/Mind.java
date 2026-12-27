@@ -47,6 +47,7 @@ final class Mind {
     return "TJ, "+(leave?"you're leaving "+place+".":"you've reached "+place+".")+" Remember: "+t+".";}
   /** Called after every location update with where you were and where you are now. */
   static void moved(Context c,String was,String now){
+    homeRead(c,was,now);
     JSONArray a=rem(c);if(a.length()==0)return;List<JSONObject> l=new ArrayList<JSONObject>();String name="";boolean leave=false;
     if(!was.isEmpty()&&!was.equals(now)){l=take(a,was,true);leave=true;}
     List<JSONObject> in=now.isEmpty()||now.equals(was)?new ArrayList<JSONObject>():take(a,now,false);
@@ -54,6 +55,11 @@ final class Mind {
     if(!in.isEmpty())tell(c,in.get(0).optString("name"),in,false);
     if(!l.isEmpty()||!in.isEmpty())rem(c,a);
   }
+  /** Reading messages aloud: TRUE on reaching home, FALSE on leaving it, null for no change. */
+  static Boolean readFor(String home,String was,String now){if(home==null||home.isEmpty())return null;if(home.equals(now)&&!home.equals(was))return Boolean.TRUE;if(home.equals(was)&&!home.equals(now))return Boolean.FALSE;return null;}
+  /** The "Only at home" switch: message text is read out at home and kept private outside. The owner can still flip it by hand. */
+  static void homeRead(Context c,String was,String now){if(!Store.p(c).getBoolean("readAuto",true))return;JSONObject h=place(Store.places(c),"home");Boolean v=readFor(h==null?null:h.optString("id"),was,now);
+    if(v==null||Store.p(c).getBoolean("readText",false)==v)return;Store.p(c).edit().putBoolean("readText",v).apply();Store.log(c,v?"Reached home: reading messages aloud":"Left home: messages no longer read aloud");}
   private static void tell(Context c,String name,List<JSONObject> l,boolean leave){String t=spoken(name,l,leave,false);Store.log(c,"Place reminder: "+t);Hub.note(c,"answers",54,t,null);Hub.say(c,spoken(name,l,leave,Store.urdu(c)),Hub.PLACE);}
 
   // ---- night recap and the week

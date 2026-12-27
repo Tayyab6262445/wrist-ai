@@ -84,9 +84,12 @@ class T3{
   World.lastLoc=new Location(30.15,71.52,20);World.ui(()->Store.savePlace(World.app,"Home",""));hub();
   talk(j("place_remind","value","take the charger","note","home","number",1),j("place_remind","value","x","note","Mars","number",1),BYE);
   ck(saw("I don't know a place called Mars"),"unknown place");ck(Mind.rem(World.app).length()==1,"reminder saved");
-  loc(30.17,71.52,0);ck(hear("you're leaving Home. Remember: take the charger.",15000),"spoken on leaving");ck(Mind.rem(World.app).length()==0,"spoken once");
+  Store.p(World.app).edit().putBoolean("readText",true).commit();
+  loc(30.17,71.52,0);ck(hear("you're leaving Home. Remember: take the charger.",15000),"spoken on leaving");ck(!Store.p(World.app).getBoolean("readText",true),"stops reading messages away from home");ck(Mind.rem(World.app).length()==0,"spoken once");
   World.ui(()->{JSONArray r=Mind.rem(World.app);try{Mind.addRem(r,"water the plants",Store.places(World.app).getJSONObject(0),false,0);}catch(JSONException e){}Mind.rem(World.app,r);});
-  loc(30.15,71.52,0);ck(hear("you've reached Home. Remember: water the plants.",15000),"spoken on arriving");
+  loc(30.15,71.52,0);ck(hear("you've reached Home. Remember: water the plants.",15000),"spoken on arriving");ck(Store.p(World.app).getBoolean("readText",false),"reads messages again at home");
+  Store.p(World.app).edit().putBoolean("readAuto",false).commit();loc(30.17,71.52,0);World.vsleep(1500);ck(Store.p(World.app).getBoolean("readText",false),"switch off: no automatic change");
+  Store.p(World.app).edit().putBoolean("readAuto",true).putBoolean("readText",false).commit();loc(30.15,71.52,0);World.vsleep(1500);ck(Store.p(World.app).getBoolean("readText",false),"manual choice can be changed again by arriving");
   Activity a=T2.home(2);ck(T2.shows(a,"Place reminders")&&T2.shows(a,"Add a place reminder"),"Places tab card");World.ui(()->a.finish());}
  static void t37_recap_news(){
   talk(j("recap","value","Shipped the ERP release and went to the gym."),BYE);ck(Mind.recaps(World.app).length()==1,"recap saved");

@@ -24,4 +24,6 @@ public static void main(String[] x)throws Exception{long now=System.currentTimeM
  ok(a.getJSONObject(1).optString("day").equals(y)&&a.getJSONObject(2).optString("day").equals(Books.ymd(now+3*D)),"done and future stay");ok(Books.roll(a,td)==0,"rolls once");
  ok(Books.roll(a,Books.ymd(now+D))==1&&a.getJSONObject(0).optString("from").equals(y2),"keeps the first day");
  long sun=Books.weekly(now,Calendar.SUNDAY,20*60);Calendar c=Calendar.getInstance();c.setTimeInMillis(sun);ok(sun>now&&sun-now<=7*D&&c.get(Calendar.DAY_OF_WEEK)==Calendar.SUNDAY&&c.get(Calendar.HOUR_OF_DAY)==20,"next Sunday 8 PM");
+ ok(Mind.readFor("h","h","")==Boolean.FALSE&&Mind.readFor("h","","h")==Boolean.TRUE&&Mind.readFor("h","o","h")==Boolean.TRUE&&Mind.readFor("h","h","o")==Boolean.FALSE,"home switch");
+ ok(Mind.readFor("h","h","h")==null&&Mind.readFor("h","o","")==null&&Mind.readFor(null,"h","")==null&&Mind.readFor("","","x")==null,"no change");
  System.out.println(n+" mind checks, "+f+" failed");System.exit(f==0?0:1);}}
