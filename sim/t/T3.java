@@ -81,7 +81,7 @@ class T3{
   Store.p(World.app).edit().putBoolean("private",true).commit();World.log.clear();asked.clear();talk(j("none","reply","Hello."),BYE);ck(asked.stream().noneMatch(o->o.toString().contains("locker code is 4512")),"private mode keeps memories on the phone");
   Activity a=T2.home(5);ck(T2.shows(a,"locker code is 4512"),"Plan tab lists it");View d=T2.byDesc(a,"Delete: locker code is 4512");if(d!=null)World.ui(()->d.click());World.vsleep(300);ck(Mind.mem(World.app).length()==0,"delete from the app");World.ui(()->a.finish());}
  static void t36_place_reminder(){
-  Store.p(World.app).edit().putBoolean("temp",false).putBoolean("say_rain",false).putBoolean("say_battery",false).commit();World.lastLoc=new Location(30.15,71.52,20);World.ui(()->Store.savePlace(World.app,"Home",""));hub();World.until(5000,()->World.playing.isEmpty());World.vsleep(1500);
+  Store.p(World.app).edit().putBoolean("temp",false).putBoolean("say_rain",false).putBoolean("say_battery",false).putBoolean("say_walk",false).commit();World.lastLoc=new Location(30.15,71.52,20);World.ui(()->Store.savePlace(World.app,"Home",""));hub();World.until(5000,()->World.playing.isEmpty());World.vsleep(1500);
   talk(j("place_remind","value","take the charger","note","home","number",1),j("place_remind","value","x","note","Mars","number",1),BYE);
   ck(saw("I don't know a place called Mars"),"unknown place");ck(Mind.rem(World.app).length()==1,"reminder saved");
   Store.p(World.app).edit().putBoolean("readText",true).commit();
@@ -110,7 +110,7 @@ class T3{
   ghRepos="[]";ghRuns="{\"workflow_runs\":[]}";ghNotes="[]";Store.p(World.app).edit().remove("githubToken").commit();Cloud.githubApi="https://api.github.com";}
 
  static void vol(int tenths){World.ui(()->{android.media.AudioManager m=(android.media.AudioManager)World.app.getSystemService(Context.AUDIO_SERVICE);m.setStreamVolume(3,m.getStreamMaxVolume(3)*tenths/10,0);});}
- static void quietHub(){Store.p(World.app).edit().putBoolean("temp",false).putBoolean("say_rain",false).putBoolean("say_battery",false).commit();hub();World.until(5000,()->World.playing.isEmpty());World.vsleep(1500);}
+ static void quietHub(){Store.p(World.app).edit().putBoolean("temp",false).putBoolean("say_rain",false).putBoolean("say_battery",false).putBoolean("say_walk",false).commit();hub();World.until(5000,()->World.playing.isEmpty());World.vsleep(1500);}
  static void t39_ride_dnd_noise(){quietHub();
   post("sinet.startup.inDriver","r1",note("Driver has arrived","White Suzuki Alto, LEB 1234","status"));ck(hear("TJ, your inDrive driver has arrived. White Suzuki Alto, LEB 1234",15000),"inDrive arrival spoken");
   post("sinet.startup.inDriver","r2",note("Driver has arrived","White Suzuki Alto, LEB 1234","status"));World.vsleep(3000);ck(logCount("Ride alert: arrived")==1,"told once");
