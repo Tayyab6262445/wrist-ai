@@ -81,7 +81,7 @@ class T3{
   Store.p(World.app).edit().putBoolean("private",true).commit();World.log.clear();asked.clear();talk(j("none","reply","Hello."),BYE);ck(asked.stream().noneMatch(o->o.toString().contains("locker code is 4512")),"private mode keeps memories on the phone");
   Activity a=T2.home(5);ck(T2.shows(a,"locker code is 4512"),"Plan tab lists it");View d=T2.byDesc(a,"Delete: locker code is 4512");if(d!=null)World.ui(()->d.click());World.vsleep(300);ck(Mind.mem(World.app).length()==0,"delete from the app");World.ui(()->a.finish());}
  static void t36_place_reminder(){
-  World.lastLoc=new Location(30.15,71.52,20);World.ui(()->Store.savePlace(World.app,"Home",""));hub();
+  Store.p(World.app).edit().putBoolean("temp",false).putBoolean("say_rain",false).putBoolean("say_battery",false).commit();World.lastLoc=new Location(30.15,71.52,20);World.ui(()->Store.savePlace(World.app,"Home",""));hub();World.until(5000,()->World.playing.isEmpty());World.vsleep(1500);
   talk(j("place_remind","value","take the charger","note","home","number",1),j("place_remind","value","x","note","Mars","number",1),BYE);
   ck(saw("I don't know a place called Mars"),"unknown place");ck(Mind.rem(World.app).length()==1,"reminder saved");
   Store.p(World.app).edit().putBoolean("readText",true).commit();
