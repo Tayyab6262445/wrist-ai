@@ -137,7 +137,7 @@ class T3{
 
  static void t40_pc_power()throws Exception{java.util.List<String> got=new java.util.concurrent.CopyOnWriteArrayList<>();String[] reply={"new"};
   com.sun.net.httpserver.HttpServer s=com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1",0),0);
-  s.createContext("/",e->{String b=new String(e.getRequestBody().readAllBytes(),"UTF-8");got.add(b);String w=new org.json.JSONObject(b).optString("what");byte[] o=(reply[0].equals("new")?"{\"done\":\""+w+"\"}":"{\"state\":\"ready\"}").getBytes("UTF-8");e.sendResponseHeaders(200,o.length);e.getResponseBody().write(o);e.close();});s.start();
+  s.createContext("/",e->{String b=new String(e.getRequestBody().readAllBytes(),"UTF-8");got.add(b);String w=b.replaceAll(".*\"what\":\"([a-z]*)\".*","$1");byte[] o=(reply[0].equals("new")?"{\"done\":\""+w+"\"}":"{\"state\":\"ready\"}").getBytes("UTF-8");e.sendResponseHeaders(200,o.length);e.getResponseBody().write(o);e.close();});s.start();
   try{talk(j("pc_power","value","shutdown"),BYE);ck(saw("Connect your PC"),"needs setup first");World.log.clear();
    Store.p(World.app).edit().putString("pcHost","127.0.0.1:"+s.getAddress().getPort()).putString("pcKey","k").commit();
    talk(j("pc_power","value","shutdown"),j("confirm_yes"),BYE);ck(saw("Shut down your PC in one minute?"),"asks first");ck(got.size()==1&&got.get(0).contains("\"shutdown\""),"shutdown sent after yes: "+got);ck(saw("Your PC will shut down in one minute"),"confirms");World.log.clear();
