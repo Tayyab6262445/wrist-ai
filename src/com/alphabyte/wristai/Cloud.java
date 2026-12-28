@@ -58,7 +58,7 @@ final class Cloud {
   /** The team, project or workspace a payment email names, like "team acme", or null. */
   static String billName(String text){if(text==null)return null;java.util.regex.Matcher m=java.util.regex.Pattern.compile("(?i)\\b(project|team|workspace)\\s+[\"\u201C']?([A-Za-z0-9][A-Za-z0-9._-]{1,39})[\"\u201D']?").matcher(text);
     Set<String> no=new HashSet<String>(Arrays.asList("payment","payments","plan","billing","account","has","is","was","were","member","members","the","your","invoice","owner","owners","and","to","for","will","settings","usage","limit","pro","hobby","name"));
-    while(m.find()){String w=m.group(2);if(!no.contains(w.toLowerCase(Locale.ROOT)))return m.group(1).toLowerCase(Locale.ROOT)+" "+w;}return null;}
+    while(m.find()){String w=m.group(2).replaceAll("[._-]+$","");if(w.length()<2)continue;if(!no.contains(w.toLowerCase(Locale.ROOT)))return m.group(1).toLowerCase(Locale.ROOT)+" "+w;}return null;}
   // ---- the one-second beep pattern, looped for a minute
   static byte[] beep(){
     int n=16000;double[] x=new double[n];for(int i=0;i<n;i++){double t=i/16000.0;boolean on=t<.18||t>=.25&&t<.43;if(on){double e=Math.min(1,Math.min((t<.25?t:t-.25)*200,((t<.25?.18:.43)-t)*200));x[i]=e*(Math.sin(2*Math.PI*1046.5*t)*.8+Math.sin(2*Math.PI*2093*t)*.2);}}
