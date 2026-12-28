@@ -317,8 +317,9 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
   private void pcPower(String v){
     SharedPreferences p=Store.p(this);if(p.getString("pcHost","").isEmpty()||p.getString("pcKey","").isEmpty()){say("Connect your PC in Wrist AI settings first.",false);return;}
     final String w=Pc.power(v);if(w.isEmpty()){say("For now I can only shut down the PC.",false);return;}
-    Runnable go=new Runnable(){public void run(){busy=true;status.setText("Calling your PC");new Thread(){public void run(){final String[] r=Pc.power(getApplicationContext(),w);
-      h.post(new Runnable(){public void run(){if(dead)return;busy=false;log("PC "+w+(r[1].isEmpty()?" failed: "+r[0]:" sent"));say(r[0],false);}});}}.start();}};
+    // Waiting for the PC is like waiting for the AI: keep the watch channel streaming (filler, tick), or Android closes it and the next words are missed.
+    Runnable go=new Runnable(){public void run(){thinking();status.setText("Calling your PC");new Thread(){public void run(){final String[] r=Pc.power(getApplicationContext(),w);
+      h.post(new Runnable(){public void run(){if(dead)return;log("PC "+w+(r[1].isEmpty()?" failed: "+r[0]:" sent"));say(r[0],false);}});}}.start();}};
     if(w.equals("cancel"))go.run();else ask(Pc.powerAsk(w)+" Say yes to go ahead.","Okay, the PC stays on.",go);
   }
   private void later(){new Thread(){public void run(){final String s=Day.briefing(VoiceActivity.this)+Guard.morning(getApplicationContext());h.post(new Runnable(){public void run(){if(dead)return;own=true;say(s,false);}});}}.start();}
