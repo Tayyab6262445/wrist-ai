@@ -6,7 +6,20 @@ final class Day {
   static JSONArray tasks(Context c){JSONArray a=Books.arr(Store.p(c).getString("tasks","[]"));if(Books.roll(a,today())>0)Store.p(c).edit().putString("tasks",a.toString()).commit();return a;}
   static void tasks(Context c,JSONArray a){
     JSONArray k=new JSONArray();String old=Books.ymd(System.currentTimeMillis()-14*86400000L);for(int i=0;i<a.length();i++){JSONObject t=a.optJSONObject(i);if(t!=null&&!(t.optBoolean("done")&&t.optString("day").compareTo(old)<0))k.put(t);}
-    Store.p(c).edit().putString("tasks",k.toString()).commit();plan(c);if(Books.open(k,Books.ymd(System.currentTimeMillis())).isEmpty())((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(55);}
+    Store.p(c).edit().putString("tasks",k.toString()).commit();plan(c);board(c,false);}
+  /** The task list on the watch: a phone notification that GloryFit shows on the watch screen. It is posted again only when the list changes, or when forced (reminders, "show my tasks"). */
+  static void board(Context c,boolean force){SharedPreferences p=Store.p(c);NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+    List<JSONObject> l=Books.board(tasks(c),today());JSONArray ids=new JSONArray();for(JSONObject t:l)ids.put(t.optInt("id"));String txt=Books.boardText(l);
+    p.edit().putString("boardIds",ids.toString()).apply();
+    if(l.isEmpty()){if(!p.getString("boardText","").isEmpty()){p.edit().putString("boardText","").apply();try{nm.cancel(55);}catch(RuntimeException e){}}return;}
+    if(!p.getBoolean("taskWatch",true)&&!force)return;if(!force&&txt.equals(p.getString("boardText","")))return;p.edit().putString("boardText",txt).apply();
+    Notification.Builder b=Hub.builder(c,"answers",txt,HomeActivity.class,5);b.setContentTitle("To do \u00B7 "+l.size()+" left");
+    for(int i=0;i<Math.min(3,l.size());i++){int id=l.get(i).optInt("id");String t=l.get(i).optString("text");b.addAction(new Notification.Action.Builder(null,"Done: "+(t.length()>18?t.substring(0,18)+"\u2026":t),PendingIntent.getBroadcast(c,1000+id,new Intent(c,Wake.class).setAction("taskdone").putExtra("id",id),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE)).build());}
+    try{nm.notify(55,b.build());}catch(RuntimeException e){}}
+  /** The task behind a number on the watch list, or null. */
+  static JSONObject atNumber(Context c,int n){JSONArray a=tasks(c),ids=Books.arr(Store.p(c).getString("boardIds","[]"));
+    if(ids.length()==0){List<JSONObject> l=Books.board(a,today());return n>=1&&n<=l.size()?l.get(n-1):null;}
+    if(n<1||n>ids.length())return null;int id=ids.optInt(n-1);for(int i=0;i<a.length();i++){JSONObject t=a.optJSONObject(i);if(t!=null&&t.optInt("id")==id&&!t.optBoolean("done"))return t;}return null;}
   static int every(Context c){return Math.max(1,Store.p(c).getInt("taskEvery",2));}
   static String today(){return Books.ymd(System.currentTimeMillis());}
 
@@ -43,12 +56,8 @@ final class Day {
       remind(c,d);Hub.say(c,Lines.tasks(Books.names(d),d.size()>1,Store.urdu(c)),Hub.TASK);}
     plan(c);
   }
-  private static void remind(Context c,List<JSONObject> d){
-    Notification.Builder b=Hub.builder(c,"answers","To do today: "+Books.names(d),HomeActivity.class,5);
-    for(int i=0;i<Math.min(3,d.size());i++){int id=d.get(i).optInt("id");String t=d.get(i).optString("text");b.addAction(new Notification.Action.Builder(null,"Done: "+(t.length()>18?t.substring(0,18)+"…":t),PendingIntent.getBroadcast(c,1000+id,new Intent(c,Wake.class).setAction("taskdone").putExtra("id",id),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE)).build());}
-    try{((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(55,b.build());}catch(RuntimeException e){}
-  }
-  static void doneFromNote(Context c,int id){JSONArray a=tasks(c);try{Books.done(a,id,today(),true);}catch(JSONException e){}tasks(c,a);List<JSONObject> d=Books.open(a,today());if(!d.isEmpty())remind(c,d);}
+  private static void remind(Context c,List<JSONObject> d){board(c,true);}
+  static void doneFromNote(Context c,int id){JSONArray a=tasks(c);try{Books.done(a,id,today(),true);}catch(JSONException e){}tasks(c,a);}
 
   /** Runs off the main thread because it fetches the weather. */
   static String briefing(Context c){
@@ -61,6 +70,7 @@ final class Day {
   }
   static String facts(Context c){
     StringBuilder s=new StringBuilder();JSONArray a=tasks(c);int n=0;for(int i=0;i<a.length()&&n<20;i++){JSONObject t=a.optJSONObject(i);if(t.optBoolean("done"))continue;if(n++==0)s.append(" Open tasks by number: ");s.append(t.optInt("id")).append(") ").append(t.optString("text")).append(" [").append(t.optString("day")).append("]; ");}
+    JSONArray ids=Books.arr(Store.p(c).getString("boardIds","[]"));if(ids.length()>0){s.append(" The watch shows the tasks as a numbered list: ");for(int i=0;i<ids.length();i++)s.append(i+1).append(" is task ").append(ids.optInt(i)).append("; ");s.append("when they say a list number such as 'done 2', use the task number it stands for.");}
     List<String> e=Ears.people();if(!e.isEmpty())s.append(" People who wrote recently and can be answered with message: ").append(e).append('.');return s.toString();
   }
 }

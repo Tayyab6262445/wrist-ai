@@ -146,4 +146,14 @@ class T3{
    talk(j("pc_power","value","cancel shutdown"),BYE);ck(got.size()==2&&got.get(1).contains("cancel")&&saw("PC shutdown cancelled"),"cancel needs no yes");World.log.clear();
    reply[0]="old";talk(j("pc_power","value","cancel"),BYE);ck(saw("PC script is out of date"),"old script on the PC");World.log.clear();
    s.stop(0);talk(j("pc_power","value","cancel"),BYE);ck(saw("can't reach your PC"),"PC off");}finally{s.stop(0);}}
+
+ static void t41_tasks_on_watch(){String td=Day.today();World.online=false;
+  World.ui(()->{try{JSONArray a=new JSONArray().put(new JSONObject().put("id",1).put("text","Pay bill").put("day",td).put("done",false)).put(new JSONObject().put("id",2).put("text","Gym").put("day",td).put("done",false)).put(new JSONObject().put("id",3).put("text","Call Ali").put("day",td).put("done",false));Day.tasks(World.app,a);}catch(JSONException e){throw new RuntimeException(e);}});World.vsleep(300);
+  Notification n=World.notes.get(55);ck(n!=null&&String.valueOf(n.extras.getCharSequence("android.text")).equals("1. Pay bill\n2. Gym\n3. Call Ali")&&String.valueOf(n.extras.getCharSequence("android.title")).equals("To do \u00B7 3 left"),"numbered list on the watch: "+(n==null?"none":n.extras.getCharSequence("android.text")));
+  android.speech.SpeechRecognizer.next="done 2";tap();ck(hear("Done: Gym. 2 left.",30000),"done 2 by voice, offline");World.ui(()->World.acts.get(0).finish());clean();
+  n=World.notes.get(55);ck(n!=null&&String.valueOf(n.extras.getCharSequence("android.text")).equals("1. Pay bill\n2. Call Ali"),"watch list updated: "+(n==null?"none":n.extras.getCharSequence("android.text")));
+  World.log.clear();android.speech.SpeechRecognizer.next="done 7";tap();ck(hear("There's no task 7 on your list.",30000),"unknown number");World.ui(()->World.acts.get(0).finish());clean();
+  World.log.clear();android.speech.SpeechRecognizer.next="number 2 ho gaya";tap();ck(hear("Done: Call Ali. One left.",30000),"Urdu way");World.ui(()->World.acts.get(0).finish());clean();
+  World.log.clear();android.speech.SpeechRecognizer.next="done 1";tap();ck(hear("Done: Pay bill. That's everything for today.",30000),"last one");World.ui(()->World.acts.get(0).finish());clean();
+  ck(!World.notes.containsKey(55),"list gone from the watch when all done");ck(Books.board(Day.tasks(World.app),td).isEmpty(),"all ticked");World.online=true;}
 }

@@ -154,7 +154,7 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     try{int max=am.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL),v=am.getStreamVolume(AudioManager.STREAM_VOICE_CALL);if(v<max*9/10){callWas=v;am.setStreamVolume(AudioManager.STREAM_VOICE_CALL,max*9/10,0);log("Noisy place, answers louder");}}catch(RuntimeException e){}}
   private void process(String text,String wav){louder();
     thinking();
-    if(text!=null){said.setText(text);if(askCall.isEmpty()){Brain.Reply q=quick(text);if(q!=null){act(q);return;}}}
+    if(text!=null){said.setText(text);if(askCall.isEmpty()){int dn=Books.doneNumber(text);if(dn>0){doneAt(dn);return;}Brain.Reply q=quick(text);if(q!=null){act(q);return;}}}
     if(!Store.ready(this)){say("Open Wrist AI on your phone and add your AI key first.",true);return;}
     job=new Job(text,wav);job.wanted=true;job.start();
   }
@@ -190,6 +190,10 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     Commands.Result c=Commands.parse(s);String[] n={null,"end","time","date","battery","torch_on","torch_off","find_phone","timer"};if(c.type==0)return null;
     Brain.Reply r=new Brain.Reply();r.heard=s;r.action=n[c.type];r.number=c.seconds;return r;
   }
+  /** "done 2": ticks task 2 from the list on the watch. Works offline. */
+  private void doneAt(int n){org.json.JSONObject t=Day.atNumber(this,n);if(t==null){say("There's no task "+n+" on your list.",false);return;}
+    try{org.json.JSONArray l=Day.tasks(this);Books.done(l,t.optInt("id"),Day.today(),true);Day.tasks(this,l);log("Task "+n+" done by voice");say("Done: "+t.optString("text")+". "+left(),false);}catch(org.json.JSONException e){say("I couldn't update your tasks.",false);}}
+  private String left(){int k=Books.board(Day.tasks(this),Day.today()).size();return k==0?"That's everything for today.":k==1?"One left.":k+" left.";}
   private String facts(){Store.refreshLocation(this);return Store.facts(this);}
   private String or(String a,String b){return a==null||a.isEmpty()?b:a;}
 
@@ -229,8 +233,8 @@ public class VoiceActivity extends Activity implements RecognitionListener,TextT
     else if(a.equals("place_note")){boolean ok=false;try{org.json.JSONArray l=Store.places(this);for(int i=0;i<l.length();i++)if(l.getJSONObject(i).optString("name").equalsIgnoreCase(r.value)){l.getJSONObject(i).put("note",r.note);ok=true;}Store.places(this,l);}catch(org.json.JSONException e){}say(ok?or(r.reply,"Okay, I'll remind you there."):"I don't know a place called "+r.value+" yet.",false);}
     else if(a.equals("announce_on")||a.equals("announce_off")){boolean on=a.endsWith("on");announce(on);say(or(r.reply,on?"I'll speak your alerts.":"Okay, I'll stay quiet."),false);}
     else if(a.equals("task_add")){if(r.value.isEmpty())say("What is the task?",false);else try{String d=Books.goodDate(r.note)?r.note:Day.today();int at=Books.hhmm(r.number);org.json.JSONArray l=Day.tasks(this);Books.addTask(l,r.value,d,System.currentTimeMillis(),at,r.number2==1);Day.tasks(this,l);say(or(r.reply,at>=0?"Added for "+Books.clock(at)+". I'll remind you until it's done.":"Added. I'll remind you until it's done."),false);}catch(org.json.JSONException e){say("I couldn't save that task.",false);}}
-    else if(a.equals("task_done")){try{org.json.JSONArray l=Day.tasks(this);int n=Books.done(l,r.number,Day.today(),true);Day.tasks(this,l);say(n==0?"I couldn't find that task in your list.":or(r.reply,"Marked as done, well done TJ."),false);}catch(org.json.JSONException e){say("I couldn't update your tasks.",false);}}
-    else if(a.equals("task_list")){List<org.json.JSONObject> l=Books.open(Day.tasks(this),Day.today());say(l.isEmpty()?"Nothing left for today, TJ.":"Left for today: "+Books.names(l)+".",false);}
+    else if(a.equals("task_done")){try{org.json.JSONArray l=Day.tasks(this);int n=Books.done(l,r.number,Day.today(),true);Day.tasks(this,l);say(n==0?"I couldn't find that task in your list.":or(r.reply,"Marked as done, well done TJ.")+" "+left(),false);}catch(org.json.JSONException e){say("I couldn't update your tasks.",false);}}
+    else if(a.equals("task_list")){List<org.json.JSONObject> l=Books.board(Day.tasks(this),Day.today());Day.board(this,true);say(l.isEmpty()?"Nothing left for today, TJ.":"Left for today: "+Books.names(l)+". The list is on your watch.",false);}
     else if(a.equals("events")){if(checkSelfPermission("android.permission.READ_CALENDAR")!=0)say("Allow the calendar in the Wrist AI app first.",false);else{long n=System.currentTimeMillis();List<String> l=Day.lines(this,n,Books.at(n,2,0));say(l.isEmpty()?"Nothing on your calendar today or tomorrow.":"Coming up: "+android.text.TextUtils.join(", ",l.size()>5?l.subList(0,5):l)+".",false);}}
     else if(a.equals("briefing"))later();
     else if(a.equals("health")){final String w=r.value.toLowerCase(Locale.ROOT);final boolean u=Speech.urdu(r.reply)||Speech.urdu(r.heard);new Thread(){public void run(){final String s=Guard.answer(getApplicationContext(),w,u);h.post(new Runnable(){public void run(){if(dead)return;own=true;say(s,false);}});}}.start();}

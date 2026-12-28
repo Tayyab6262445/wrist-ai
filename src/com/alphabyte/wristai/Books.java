@@ -22,6 +22,17 @@ final class Books {
   /** The next given weekday (Calendar.SUNDAY...) at minutes after midnight, after now. */
   static long weekly(long now,int weekday,int minutes){Calendar c=Calendar.getInstance();c.setTimeInMillis(at(now,0,0));while(c.get(Calendar.DAY_OF_WEEK)!=weekday||c.getTimeInMillis()+minutes*60000L<=now)c.add(Calendar.DATE,1);return c.getTimeInMillis()+minutes*60000L;}
   static List<JSONObject> open(JSONArray a,String day){List<JSONObject> o=new ArrayList<JSONObject>();for(int i=0;i<a.length();i++){JSONObject t=a.optJSONObject(i);if(t!=null&&!t.optBoolean("done")&&t.optString("day").equals(day))o.add(t);}return o;}
+  /** The list shown on the watch: older unfinished tasks first, then today's. */
+  static List<JSONObject> board(JSONArray a,String today){List<JSONObject> l=late(a,today);l.addAll(open(a,today));return l;}
+  /** Short numbered lines for the watch screen, at most 8. */
+  static String boardText(List<JSONObject> l){StringBuilder s=new StringBuilder();for(int i=0;i<Math.min(8,l.size());i++){String t=l.get(i).optString("text").trim();if(t.length()>28)t=t.substring(0,27)+"\u2026";int m=l.get(i).optInt("at",-1);
+    s.append(i==0?"":"\n").append(i+1).append(". ").append(t);if(m>=0)s.append(" ").append(clock(m));}if(l.size()>8)s.append("\n+").append(l.size()-8).append(" more");return s.toString();}
+  private static final String[] NUM={"zero","one","two","three","four","five","six","seven","eight","nine","ten"};
+  /** "done 2", "2 done", "mark number 3 as done", "tick 4", "task one done", "2 ho gaya": the list number, else -1. */
+  static int doneNumber(String heard){if(heard==null)return -1;String s=heard.toLowerCase(Locale.ROOT).replaceAll("[.,!?]"," ").replaceAll("\\s+"," ").trim();
+    for(int i=1;i<NUM.length;i++)s=s.replaceAll("\\b"+NUM[i]+"\\b",String.valueOf(i));s=s.replaceAll("\\b(ek)\\b","1").replaceAll("\\b(teen)\\b","3").replaceAll("\\b(char|chaar)\\b","4").replaceAll("\\b(panch|paanch)\\b","5");
+    java.util.regex.Matcher m=java.util.regex.Pattern.compile("^(?:(?:mark|tick|finish|complete|done)(?: off)? )?(?:task |number |task number |no )?(\\d{1,2})(?: (?:is |as )?(?:done|finished|complete|completed|ho gaya|ho gya|hogaya|kar diya|kar liya))?$").matcher(s);
+    if(!m.matches())return -1;boolean verb=s.matches("^(mark|tick|finish|complete|done)\\b.*")||s.matches(".*\\b(done|finished|complete|completed|ho gaya|ho gya|hogaya|kar diya|kar liya)$");if(!verb)return -1;int n=Integer.parseInt(m.group(1));return n>=1&&n<=20?n:-1;}
   static List<JSONObject> late(JSONArray a,String today){List<JSONObject> o=new ArrayList<JSONObject>();for(int i=0;i<a.length();i++){JSONObject t=a.optJSONObject(i);if(t!=null&&!t.optBoolean("done")&&t.optString("day").compareTo(today)<0)o.add(t);}return o;}
   static long at(long now,int plusDays,int hour){Calendar c=Calendar.getInstance();c.setTimeInMillis(now);c.add(Calendar.DATE,plusDays);c.set(Calendar.HOUR_OF_DAY,hour);c.set(Calendar.MINUTE,0);c.set(Calendar.SECOND,0);c.set(Calendar.MILLISECOND,0);return c.getTimeInMillis();}
   /** When one task should be spoken next on its own day: at its time or 9 AM, then every few hours until 10 PM. 0 = not today. */
