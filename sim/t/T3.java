@@ -57,12 +57,12 @@ class T3{
   rproj="{\"data\":{\"projects\":{\"edges\":[{\"node\":{\"id\":\"r1\",\"name\":\"api\",\"services\":{\"edges\":[{\"node\":{\"id\":\"s1\",\"name\":\"web\"}}]}}}]}}}";
   rdep="{\"data\":{\"deployments\":{\"edges\":[{\"node\":{\"id\":\"x1\",\"status\":\"CRASHED\"}}]}}}";
   World.ui(()->Cloud.check(World.app,null));
-  ck(lg("Project alert: Vercel project shop is paused",20000),"paused Vercel project found");ck(lg("Project alert: Railway service web in api has crashed",20000),"crashed Railway service found");
+  ck(lg("Project alert: shop on Vercel is paused",20000),"paused Vercel project found");ck(lg("Project alert: api on Railway: the web service has crashed",20000),"crashed Railway service found");
   ck(lg("Project alarm beeping",20000),"alarm beeps");ck(!saw("blog"),"healthy project stays quiet");ck(logCount("Project alarm beeping on")==1,"one alarm for both problems");
   tap();ck(lg("Project alarm beeping, not starting",5000),"no voice session over the alarm");World.vsleep(20000);ck(Hub.sirenOn(),"a tap on the watch does not stop the alarm");
   World.ui(()->{for(Activity x:new ArrayList<>(World.acts))x.finish();});World.vsleep(15000);ck(Hub.sirenOn(),"still beeping after 35 seconds");
   ck(lg("Project alarm finished",40000),"alarm ends after a minute");ck(!Hub.sirenOn(),"quiet again");
-  ck(hear("TJ, Vercel project shop is paused.",60000),"the problem is spoken after the beeps");
+  ck(hear("TJ, shop on Vercel is paused.",60000),"the problem is spoken after the beeps");
   World.ui(()->Cloud.check(World.app,null));World.vsleep(8000);ck(logCount("Project alarm beeping on")==1,"same problem does not alarm again");
   rdep="{\"data\":{\"deployments\":{\"edges\":[{\"node\":{\"id\":\"x2\",\"status\":\"FAILED\"}}]}}}";World.ui(()->Cloud.check(World.app,null));
   ck(World.until(20000,()->logCount("Project alarm beeping on")==2),"a new failure alarms");World.vsleep(3000);World.mode=1;
@@ -104,9 +104,9 @@ class T3{
   ghRuns="{\"workflow_runs\":[{\"id\":9,\"name\":\"Release\",\"workflow_id\":1,\"head_branch\":\"main\",\"status\":\"completed\",\"conclusion\":\"failure\",\"updated_at\":\""+at+"\"}]}";
   ghNotes="[{\"id\":\"5\",\"unread\":true,\"reason\":\"review_requested\",\"updated_at\":\""+at+"\",\"subject\":{\"title\":\"Add dark sky\",\"type\":\"PullRequest\"},\"repository\":{\"name\":\"wrist-ai\"}}]";
   World.ui(()->Cloud.check(World.app,null));
-  ck(hear("GitHub Actions failed in wrist-ai: Release on main",20000),"failed run spoken");ck(hear("You're asked to review Add dark sky in wrist-ai",20000),"review request spoken");ck(!lg("Project alarm beeping",2000),"GitHub never beeps");
+  ck(hear("TJ, wrist-ai on GitHub: Release failed on main",20000),"failed run spoken");ck(hear("TJ, wrist-ai on GitHub: you're asked to review Add dark sky",20000),"review request spoken");ck(!lg("Project alarm beeping",2000),"GitHub never beeps");
   ck(Store.p(World.app).getInt("cloudBad",0)==1,"only the failed run counts as a problem");
-  World.ui(()->Cloud.check(World.app,null));World.vsleep(6000);ck(logCount("Project alert: GitHub Actions failed")==1,"told once");
+  World.ui(()->Cloud.check(World.app,null));World.vsleep(6000);ck(logCount("Project alert: wrist-ai on GitHub: Release failed")==1,"told once");
   ghRepos="[]";ghRuns="{\"workflow_runs\":[]}";ghNotes="[]";Store.p(World.app).edit().remove("githubToken").commit();Cloud.githubApi="https://api.github.com";}
 
  static void vol(int tenths){World.ui(()->{android.media.AudioManager m=(android.media.AudioManager)World.app.getSystemService(Context.AUDIO_SERVICE);m.setStreamVolume(3,m.getStreamMaxVolume(3)*tenths/10,0);});}

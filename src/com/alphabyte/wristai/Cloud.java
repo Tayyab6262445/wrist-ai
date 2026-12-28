@@ -17,10 +17,10 @@ final class Cloud {
     List<Issue> o=new ArrayList<Issue>();Object v=new JSONTokener(json).nextValue();
     JSONArray a=v instanceof JSONArray?(JSONArray)v:((JSONObject)v).optJSONArray("projects");if(a==null)return o;
     for(int i=0;i<a.length();i++){JSONObject p=a.optJSONObject(i);if(p==null)continue;String id=p.optString("id",p.optString("name")),name=p.optString("name","a project");
-      if(p.optBoolean("paused",false))o.add(new Issue("vercel:"+id+":paused","Vercel project "+name+" is paused",true));
+      if(p.optBoolean("paused",false))o.add(new Issue("vercel:"+id+":paused",name+" on Vercel is paused",true));
       JSONArray d=p.optJSONArray("latestDeployments");JSONObject best=null;
       if(d!=null)for(int k=0;k<d.length();k++){JSONObject x=d.optJSONObject(k);if(x==null||!"production".equals(x.optString("target")))continue;if(best==null||x.optLong("createdAt")>best.optLong("createdAt"))best=x;}
-      if(best!=null&&"ERROR".equals(best.optString("readyState",best.optString("state"))))o.add(new Issue("vercel:"+id+":error:"+best.optString("uid",best.optString("id")),"Vercel project "+name+" failed to deploy",true));
+      if(best!=null&&"ERROR".equals(best.optString("readyState",best.optString("state"))))o.add(new Issue("vercel:"+id+":error:"+best.optString("uid",best.optString("id")),name+" on Vercel failed to deploy",true));
     }
     return o;
   }
@@ -39,8 +39,8 @@ final class Cloud {
   static Issue deployment(String json,String project,String service)throws JSONException{
     JSONObject d=new JSONObject(json).optJSONObject("data");if(d==null)return null;JSONObject ds=d.optJSONObject("deployments");JSONArray e=ds==null?null:ds.optJSONArray("edges");if(e==null||e.length()==0)return null;
     JSONObject n=e.optJSONObject(0).optJSONObject("node");if(n==null)return null;String st=n.optString("status");
-    if(st.equals("CRASHED"))return new Issue("railway:"+n.optString("id")+":crashed","Railway service "+service+" in "+project+" has crashed",true);
-    if(st.equals("FAILED"))return new Issue("railway:"+n.optString("id")+":failed","Railway service "+service+" in "+project+" failed to deploy",true);
+    if(st.equals("CRASHED"))return new Issue("railway:"+n.optString("id")+":crashed",project+" on Railway: the "+service+" service has crashed",true);
+    if(st.equals("FAILED"))return new Issue("railway:"+n.optString("id")+":failed",project+" on Railway: the "+service+" service failed to deploy",true);
     return null;
   }
   /** Railway answers errors inside the reply. A closed or unpaid workspace is reported as a payment issue. */
@@ -55,6 +55,10 @@ final class Cloud {
     return all.matches("(?s).*(payment|invoice|past due|overdue|billing|card (was )?declined|declined|failed to charge|charge failed|unpaid|update your card|update your payment).*")?who:null;
   }
 
+  /** The team, project or workspace a payment email names, like "team acme", or null. */
+  static String billName(String text){if(text==null)return null;java.util.regex.Matcher m=java.util.regex.Pattern.compile("(?i)\\b(project|team|workspace)\\s+[\"\u201C']?([A-Za-z0-9][A-Za-z0-9._-]{1,39})[\"\u201D']?").matcher(text);
+    Set<String> no=new HashSet<String>(Arrays.asList("payment","payments","plan","billing","account","has","is","was","were","member","members","the","your","invoice","owner","owners","and","to","for","will","settings","usage","limit","pro","hobby","name"));
+    while(m.find()){String w=m.group(2);if(!no.contains(w.toLowerCase(Locale.ROOT)))return m.group(1).toLowerCase(Locale.ROOT)+" "+w;}return null;}
   // ---- the one-second beep pattern, looped for a minute
   static byte[] beep(){
     int n=16000;double[] x=new double[n];for(int i=0;i<n;i++){double t=i/16000.0;boolean on=t<.18||t>=.25&&t<.43;if(on){double e=Math.min(1,Math.min((t<.25?t:t-.25)*200,((t<.25?.18:.43)-t)*200));x[i]=e*(Math.sin(2*Math.PI*1046.5*t)*.8+Math.sin(2*Math.PI*2093*t)*.2);}}
@@ -93,11 +97,12 @@ final class Cloud {
   static List<Issue> github(String json)throws JSONException{
     List<Issue> o=new ArrayList<Issue>();JSONArray a=new JSONArray(json);
     for(int i=0;i<a.length();i++){JSONObject n=a.optJSONObject(i);if(n==null||!n.optBoolean("unread",true))continue;JSONObject sj=n.optJSONObject("subject"),rp=n.optJSONObject("repository");if(sj==null)continue;
-      String why=n.optString("reason"),title=sj.optString("title"),repo=rp==null?"":rp.optString("name"),kind=sj.optString("type").equals("PullRequest")?"pull request":"issue",t;
-      if(why.equals("review_requested"))t="You're asked to review "+title+" in "+repo;
-      else if(why.equals("assign"))t="The "+kind+" "+title+" in "+repo+" is assigned to you";
-      else if(why.equals("mention")||why.equals("team_mention"))t="You were mentioned in "+title+" in "+repo;
-      else if(why.equals("comment")||why.equals("author"))t="New activity on your "+kind+" "+title+" in "+repo;
+      String why=n.optString("reason"),title=sj.optString("title"),repo=rp==null?"":rp.optString("name",rp.optString("full_name")),kind=sj.optString("type").equals("PullRequest")?"pull request":"issue",t;
+      String at=(repo.isEmpty()?"A repository":repo)+" on GitHub: ";
+      if(why.equals("review_requested"))t=at+"you're asked to review "+title;
+      else if(why.equals("assign"))t=at+"the "+kind+" "+title+" is assigned to you";
+      else if(why.equals("mention")||why.equals("team_mention"))t=at+"you were mentioned in "+title;
+      else if(why.equals("comment")||why.equals("author"))t=at+"new activity on your "+kind+" "+title;
       else continue;
       o.add(new Issue("gh:n:"+n.optString("id")+":"+n.optString("updated_at"),t,false));}
     return o;
@@ -109,7 +114,7 @@ final class Cloud {
   static List<Issue> runs(String json,String repo,long now)throws JSONException{List<Issue> o=new ArrayList<Issue>();JSONArray a=new JSONObject(json).optJSONArray("workflow_runs");if(a==null)return o;Set<String> seen=new HashSet<String>();
     for(int i=0;i<a.length();i++){JSONObject r=a.optJSONObject(i);if(r==null||!r.optString("status").equals("completed"))continue;if(!seen.add(r.optString("workflow_id")+"|"+r.optString("head_branch")))continue;
       String c=r.optString("conclusion");if((c.equals("failure")||c.equals("timed_out"))&&now-when(r.optString("updated_at",r.optString("created_at")))<=86400000L)
-        o.add(new Issue("gh:run:"+r.optString("id"),"GitHub Actions failed in "+repo+": "+r.optString("name","a workflow")+(r.optString("head_branch").isEmpty()?"":" on "+r.optString("head_branch")),false));}
+        o.add(new Issue("gh:run:"+r.optString("id"),repo+" on GitHub: "+r.optString("name","a workflow")+" failed"+(r.optString("head_branch").isEmpty()?"":" on "+r.optString("head_branch")),false));}
     return o;}
   static long when(String iso){try{java.text.SimpleDateFormat f=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'",Locale.US);f.setTimeZone(TimeZone.getTimeZone("UTC"));return f.parse(iso).getTime();}catch(Exception e){return 0;}}
   static List<Issue> githubCheck(String token)throws IOException,JSONException{
@@ -155,6 +160,6 @@ final class Cloud {
   /** Called by Ears for every email or message: a Vercel or Railway payment problem is told once a day. */
   static void heard(Context c,String sender,String text){
     String who=bill(sender,text);if(who==null)return;SharedPreferences p=Store.p(c);if(System.currentTimeMillis()-p.getLong("bill"+who,0)<20*3600000L)return;p.edit().putLong("bill"+who,System.currentTimeMillis()).apply();
-    raise(c,new Issue("bill:"+who,who+" sent an email about a payment. Please check your billing.",false));
+    String n=billName(text);raise(c,new Issue("bill:"+who,who+" sent an email about a payment"+(n==null?"":" for "+n)+". Please check your billing.",false));
   }
 }
