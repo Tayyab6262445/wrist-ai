@@ -43,12 +43,12 @@ public static void main(String[] x)throws Exception{long now=System.currentTimeM
  ok(Pc.power("shutdown").equals("shutdown")&&Pc.power("turn off my computer").equals("shutdown")&&Pc.power("PC band karo").equals("shutdown")&&Pc.power("cancel the shutdown").equals("cancel")&&Pc.power("don't shut down").equals("cancel"),"pc power words");
  ok(Pc.power("restart").equals("")&&Pc.power("sleep").equals("")&&Pc.power("lock it").equals("")&&Pc.power("").equals("")&&Pc.power(null).equals(""),"only shutdown for now");
  ok(Pc.powerAsk("shutdown").startsWith("Shut down your PC in one minute?")&&Pc.powerDone("shutdown").contains("cancel PC shutdown"),"pc power lines");
-{JSONArray ta=new JSONArray();String td=Books.ymd(now),yd=Books.ymd(now-86400000L);
-  ta.put(new JSONObject().put("id",4).put("text","Pay bill").put("day",td).put("done",false)).put(new JSONObject().put("id",5).put("text","Gym").put("day",td).put("done",false).put("at",18*60))
-    .put(new JSONObject().put("id",6).put("text","Old one").put("day",yd).put("done",false)).put(new JSONObject().put("id",7).put("text","Done one").put("day",td).put("done",true));
-  List<JSONObject> bd=Books.board(ta,td);ok(bd.size()==3&&bd.get(0).optInt("id")==6,"board: late first, done left out");
+{JSONArray ta=new JSONArray();String tdy=Books.ymd(now),ydy=Books.ymd(now-86400000L);
+  ta.put(new JSONObject().put("id",4).put("text","Pay bill").put("day",tdy).put("done",false)).put(new JSONObject().put("id",5).put("text","Gym").put("day",tdy).put("done",false).put("at",18*60))
+    .put(new JSONObject().put("id",6).put("text","Old one").put("day",ydy).put("done",false)).put(new JSONObject().put("id",7).put("text","Done one").put("day",tdy).put("done",true));
+  List<JSONObject> bd=Books.board(ta,tdy);ok(bd.size()==3&&bd.get(0).optInt("id")==6,"board: late first, done left out");
   ok(Books.boardText(bd).equals("1. Old one\n2. Pay bill\n3. Gym 6:00 PM"),Books.boardText(bd));
-  JSONArray many=new JSONArray();for(int i=0;i<10;i++)many.put(new JSONObject().put("id",i).put("text","A very long task name that keeps going "+i).put("day",td).put("done",false));String mt=Books.boardText(Books.board(many,td));ok(mt.endsWith("\n+2 more")&&mt.split("\n")[0].length()<=32,"board cut: "+mt.split("\n")[0]);}
+  JSONArray many=new JSONArray();for(int i=0;i<10;i++)many.put(new JSONObject().put("id",i).put("text","A very long task name that keeps going "+i).put("day",tdy).put("done",false));String mt=Books.boardText(Books.board(many,tdy));ok(mt.endsWith("\n+2 more")&&mt.split("\n")[0].length()<=32,"board cut: "+mt.split("\n")[0]);}
  ok(Books.doneNumber("done 2")==2&&Books.doneNumber("Done 2.")==2&&Books.doneNumber("2 done")==2&&Books.doneNumber("mark number 3 as done")==3&&Books.doneNumber("tick 4")==4&&Books.doneNumber("task one done")==1&&Books.doneNumber("2 ho gaya")==2&&Books.doneNumber("mark task number 3 done")==3&&Books.doneNumber("done ten")==10,"done numbers");
  ok(Books.doneNumber("2")==-1&&Books.doneNumber("done")==-1&&Books.doneNumber("call 2")==-1&&Books.doneNumber("set a timer for 2 minutes")==-1&&Books.doneNumber("someone is done")==-1&&Books.doneNumber(null)==-1&&Books.doneNumber("done 50")==-1,"not done numbers");
  System.out.println(n+" mind checks, "+f+" failed");System.exit(f==0?0:1);}}
